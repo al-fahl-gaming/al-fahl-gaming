@@ -1,6 +1,6 @@
 /* Al-Fahl Gaming - core */
 const CREDITS='OG و MAT';
-const VERSION='8.324';
+const VERSION='8.325';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rand=n=>Math.floor(Math.random()*n);
@@ -563,4 +563,50 @@ history.replaceState(null,'');
 window.addEventListener('popstate',()=>{const y=backY,sh=backShown;backY=null;backShown=null;if(sh)shown=Math.max(shown,sh);home();if(y!=null)window.scrollTo(0,y)});
 home();
 try{const m=/^#g=([a-z0-9]+)$/.exec(location.hash);if(m&&window.GAMES.some(g=>g.id===m[1]))openGame(m[1])}catch(e){}
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ===== تحديث داخلي تلقائي: يفحص نسخة السيرفر ويحدّث نفسه من غير أي لينك ===== */
+function fgUpdating(){
+  if(document.getElementById('fgupd'))return;
+  const d=document.createElement('div');
+  d.id='fgupd';
+  d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(8,6,20,.94);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font:700 18px system-ui,-apple-system,sans-serif';
+  d.innerHTML='<div style="width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.22);border-top-color:#ffd54a;animation:fgspin .8s linear infinite"></div><div>بيتحدث…</div><div style="font:600 13px system-ui;color:#b9b2d0">بنجيب آخر نسخة</div><style>@keyframes fgspin{to{transform:rotate(360deg)}}</style>';
+  document.body.appendChild(d);
+}
+function fgSelfUpdate(){
+  let done=false;
+  const go=(v)=>{
+    if(done)return;done=true;
+    try{if(sessionStorage.getItem('fg_upd_'+v))return}catch(e){}
+    try{sessionStorage.setItem('fg_upd_'+v,'1')}catch(e){}
+    fgUpdating();
+    const fin=()=>{try{location.reload()}catch(e){}};
+    if(window.caches&&caches.keys){
+      caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>{
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)
+          navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+        setTimeout(fin,700);
+      }).catch(fin);
+    } else setTimeout(fin,400);
+  };
+  const check=()=>fetch('app-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    if(!j||!j.version)return;
+    if(String(j.version)!==String(VERSION))go(String(j.version));
+  }).catch(()=>{});
+  check();
+  setTimeout(check,4000);
+  setInterval(check,120000);
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;
+      if(!nw)return;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed'&&navigator.serviceWorker.controller){
+          try{if(!sessionStorage.getItem('fg_swreload')){sessionStorage.setItem('fg_swreload','1');location.reload()}}catch(e){}
+        }
+      });
+    });
+  }).catch(()=>{});
+  try{fgSelfUpdate()}catch(e){}
+}
