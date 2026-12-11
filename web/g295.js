@@ -34,7 +34,7 @@ add('parking','ركن السيارة','🚗','ألعاب مهارة','دوس ▲
         <span style="white-space:nowrap">أحسن <b id="pkb" style="font-size:18px">—</b></span>
         <span style="white-space:nowrap">خبطات <b id="pkc" style="font-size:18px">0</b></span></div>
       <div class="row"><canvas id="pkc2" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#20202a;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
-      <div id="pkCtl" style="max-width:400px;margin:8px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+      <div id="pkCtl" dir="ltr" style="max-width:400px;margin:8px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
         <button class="btn alt" id="pkAL" style="font-size:22px;padding:15px 0;touch-action:none" aria-label="شمال">◀</button>
         <button class="btn alt" id="pkAG" style="font-size:22px;padding:15px 0;touch-action:none" aria-label="قدّم">▲</button>
         <button class="btn alt" id="pkAB" style="font-size:22px;padding:15px 0;touch-action:none" aria-label="رجوع">▼</button>
