@@ -1,8 +1,9 @@
 /* ===== لعبة معركة المدفعية ===== */
 add('artillery','معركة المدفعية','💥','ألعاب أركيد','مدفعيتك على الشمال ومدفعية الخصم على اليمين والريح بتأثر على القذيفة. اسحب لورا وسبها عشان تضرب، وكل ضربة قريبة بتنقص دم الخصم وتعمل حفرة في الأرض',el=>{
   const W=640,H=420;
-  const GRAV=760,RAD=36;
+  const GRAV=760,RAD=36,MUZ0=240,MUZD=460;
   let terr=[],wind=0,turn='p',php=100,bhp=100,over=false,won=false,msg='',drag=null,shell=null,boom=[],trail=[];
+  let aim=-Math.PI/4,pow=0.6;
   let wins=store.get('artbest',0)||0;
 
   const groundY=x=>terr[Math.max(0,Math.min(W-1,Math.round(x)))];
@@ -28,15 +29,29 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     <span style="white-space:nowrap">الخصم <b id="arb" style="font-size:18px">100</b></span>
     <span style="white-space:nowrap">انتصارات <b id="arw" style="font-size:18px">0</b></span></div>
   <div class="row"><canvas id="arc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#101a2e;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
-  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="arr" style="width:100%;font-size:18px;padding:13px">🔄 من جديد</button></div>
+  <div id="arCtl" dir="ltr" style="max-width:400px;margin:8px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+    <button class="btn alt" id="arAD" style="font-size:15px;padding:12px 0;touch-action:none" aria-label="نزّل الزاوية">▼</button>
+    <button class="btn alt" id="arAU" style="font-size:15px;padding:12px 0;touch-action:none" aria-label="علّي الزاوية">▲</button>
+    <button class="btn alt" id="arPD" style="font-size:15px;padding:12px 0;touch-action:none" aria-label="قلل القوة">−</button>
+    <button class="btn alt" id="arPU" style="font-size:15px;padding:12px 0;touch-action:none" aria-label="زود القوة">+</button>
+    <button class="btn" id="arF" style="font-size:15px;padding:12px 0;background:linear-gradient(#ffd86b,#f0a72c);color:#241640;font-weight:900">اضرب</button>
+  </div>
+  <div style="max-width:400px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:13px;opacity:.9">
+    <span>الزاوية <b class="gold" id="arAng">45°</b></span><span>القوة <b class="gold" id="arPow">60%</b></span><span>الريح <b id="arWnd">0</b></span>
+  </div>
+  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="arr" style="width:100%;font-size:18px;padding:13px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="arm"></div>`;
   const cv=$('#arc',el),g=cv.getContext('2d');
 
+  const deg=()=>Math.round(-aim*180/Math.PI);
   const upd=()=>{
     const a=$('#arp',el);if(a)a.textContent=Math.max(0,Math.round(php));
     const b=$('#arb',el);if(b)b.textContent=Math.max(0,Math.round(bhp));
     const c=$('#arw',el);if(c)c.textContent=wins;
     const d=$('#arm',el);if(d)d.textContent=msg;
+    const e=$('#arAng',el);if(e)e.textContent=Math.max(0,Math.min(90,deg()))+'°';
+    const f=$('#arPow',el);if(f)f.textContent=Math.round(pow*100)+'%';
+    const h=$('#arWnd',el);if(h)h.textContent=(wind>0?'→ ':wind<0?'← ':'')+Math.abs(Math.round(wind));
   };
 
   const tank=(t,col)=>{
@@ -90,7 +105,7 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     const p=pTank(),b=bTank();
     tank(p,['#c98f12','#ffd54a']);
     tank(b,['#7a2f3f','#e2647a']);
-    const pang=drag?drag.ang:-Math.PI/4;
+    const pang=drag?drag.ang:aim;
     barrel(p,pang,'#ffd54a');
     barrel(b,Math.PI+Math.PI/4,'#e2647a');
     // hp bars
@@ -118,6 +133,20 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
       g.beginPath();g.moveTo(drag.sx,drag.sy);g.lineTo(drag.ex,drag.ey);g.stroke();
       g.fillStyle='#ffd54a';
       g.beginPath();g.arc(drag.ex,drag.ey,7,0,7);g.fill();
+    }
+    // خط المسار المنقّط: بيوريك القذيفة رايحة فين بالزاوية والقوة الحالية
+    if(!shell&&!over&&turn==='p'){
+      const t0=pTank();
+      let ax=t0.x+Math.cos(aim)*34, ay=t0.y-18+Math.sin(aim)*34;
+      const sp=MUZ0+pow*MUZD;
+      let vx=Math.cos(aim)*sp, vy=Math.sin(aim)*sp, dt=0.024;
+      g.fillStyle='rgba(255,255,255,.42)';
+      for(let i=0;i<110;i++){
+        vx+=wind*dt; vy+=GRAV*dt; ax+=vx*dt; ay+=vy*dt;
+        if(ax<-20||ax>W+20||ay>H+20)break;
+        if(ay>=groundY(ax))break;
+        if(i%4===0){g.beginPath();g.arc(ax,ay,2.2,0,7);g.fill()}
+      }
     }
     const label=(txt,col)=>{
       g.fillStyle='rgba(10,12,22,.85)';
@@ -156,7 +185,7 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
 
   const fire=(ang,pow)=>{
     const p=pTank();
-    const sp=140+pow*320;
+    const sp=MUZ0+pow*MUZD;
     shell={x:p.x+Math.cos(ang)*34,y:p.y-18+Math.sin(ang)*34,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp};
     trail=[];
   };
@@ -180,19 +209,19 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     }
   };
 
-  const botFire=()=>{
-    const b=bTank(),p=pTank();
+  const solveFrom=(fromLeft)=>{
+    const b=fromLeft?pTank():bTank(),p=fromLeft?bTank():pTank();
+    const dir=fromLeft?0:Math.PI;
     let best=null;
     for(let ai=25;ai<=78;ai+=3){
       for(let pi=0.35;pi<=1;pi+=0.08){
-        const ang=Math.PI+ai*Math.PI/180;
-        const sp=140+pi*320;
+        const ang=dir+(fromLeft?-1:1)*ai*Math.PI/180;
+        const sp=MUZ0+pi*MUZD;
         let x=b.x+Math.cos(ang)*34,y=b.y-18+Math.sin(ang)*34;
         let vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp;
-        let d=0;
-        for(let i=0;i<400;i++){
-          vx+=wind*0.012;vy+=GRAV*0.012;
-          x+=vx*0.012;y+=vy*0.012;
+        for(let i=0;i<600;i++){
+          vx+=wind*0.024;vy+=GRAV*0.024;
+          x+=vx*0.024;y+=vy*0.024;
           if(x<0||x>W||y>H)break;
           if(y>=groundY(x))break;
         }
@@ -200,8 +229,19 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
         if(!best||dist<best.d)best={d:dist,ang,pi};
       }
     }
+    return best;
+  };
+
+  const botFire=()=>{
+    const best=solveFrom(false);
+    if(!best)return;
     const err=(Math.random()-0.5)*0.14;
     fire(best.ang+err*0.6,Math.min(1,Math.max(0.2,best.pi+err*0.35)));
+  };
+
+  const shoot=()=>{
+    if(over||turn!=='p'||shell)return false;
+    fire(aim,pow);upd();draw();return true;
   };
 
   const nextTurn=()=>{
@@ -236,10 +276,23 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     const d=drag;drag=null;
     const len=Math.hypot(d.ex-d.sx,d.ey-d.sy);
     if(len<18){msg='اسحب لورا شوية أكتر';upd();draw();return}
-    fire(d.ang,Math.min(1,len/220));
+    aim=d.ang;pow=Math.min(1,len/220);
+    fire(aim,pow);
     msg='';upd();
   });
   cv.addEventListener('pointercancel',e=>{drag=null});
+  const bump=(dA,dP)=>{if(over||turn!=='p'||shell)return;
+    if(dA){aim=Math.max(-Math.PI/2,Math.min(-Math.PI/18,aim+dA*Math.PI/180))}
+    if(dP){pow=Math.max(0.15,Math.min(1,Math.round((pow+dP)*100)/100))}
+    upd();draw()};
+  const tap=(id,fn)=>{const b=$(id,el);if(!b)return;
+    b.addEventListener('pointerdown',e=>{if(e&&e.preventDefault)e.preventDefault();fn()});
+    b.onclick=e=>{e.preventDefault();fn()}};
+  tap('#arAU',()=>bump(-5,0));
+  tap('#arAD',()=>bump(5,0));
+  tap('#arPU',()=>bump(0,0.05));
+  tap('#arPD',()=>bump(0,-0.05));
+  tap('#arF',()=>shoot());
   $('#arr',el).onclick=()=>reset();
 
   let last=0;
@@ -254,7 +307,8 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     genTerr();
     wind=(Math.random()*2-1)*26;
     php=100;bhp=100;turn='p';over=false;won=false;shell=null;drag=null;trail=[];boom=[];
-    msg='دورك — اسحب لورا وسبها';
+    aim=-Math.PI/4;pow=0.6;
+    msg='دورك — ظبّط الزاوية والقوة ودوس اضرب';
     upd();draw();
   }
 
@@ -270,7 +324,13 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     setWind:w=>{wind=w},
     reset:()=>reset(),
     nextTurn:()=>nextTurn(),
-    draw:()=>draw(), upd:()=>upd()};
+    draw:()=>draw(), upd:()=>upd(),
+    aim:()=>({deg:Math.round(-aim*180/Math.PI),pow:Math.round(pow*100)}),
+    bump:(dA,dP)=>{bump(dA,dP);return {deg:Math.round(-aim*180/Math.PI),pow:Math.round(pow*100)}},
+    shoot:()=>shoot(),
+    solve:()=>{const b=solveFrom(true);return b?{deg:Math.round(Math.abs(b.ang)*180/Math.PI),pow:Math.round(b.pi*100),dist:Math.round(b.d)}:null},
+    ctl:()=>({au:$('#arAU',el),ad:$('#arAD',el),pu:$('#arPU',el),pd:$('#arPD',el),f:$('#arF',el)}),
+    txt:()=>({ang:$('#arAng',el).textContent,pow:$('#arPow',el).textContent,wnd:$('#arWnd',el).textContent})};
 
   reset();
 });
