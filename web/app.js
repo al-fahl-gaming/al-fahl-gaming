@@ -1,6 +1,6 @@
 /* Al-Fahl Gaming - core */
 const CREDITS='OG و MIT';
-const VERSION='8.293';
+const VERSION='8.294';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rand=n=>Math.floor(Math.random()*n);
@@ -38,7 +38,29 @@ return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="'+(on?'cur
 const EMOJI_OK=(()=>{try{const c=document.createElement('canvas').getContext('2d');c.font='20px sans-serif';const a=c.measureText('\u{1F697}').width,b=c.measureText('\uFFFF').width;return Math.abs(a-b)>1}catch(e){return true}})();
 const CAT_SV={'ألعاب ذكاء':'brain','ألعاب سرعة':'bolt','ألعاب أركيد':'gamepad','ألعاب مهارة':'target','ألعاب معلومات':'book','ألعاب ورق':'cards','ألعاب جماعية':'players','ألعاب أطفال':'star','ألعاب رياضة':'bolt','ألعاب حظ':'cards'};
 const catSV=cat=>SV(CAT_SV[cat]||'gamepad');
-const gameIc=g=>EMOJI_OK?esc(g.icon||''):catSV(g.cat);
+const catWord=cat=>String(cat||'').replace('ألعاب','').trim();
+const catLetter=cat=>{const w=catWord(cat);return w?w.charAt(0):'ل'};
+const catAvatar=(cat,sz=34)=>'<span style="display:inline-flex;width:'+sz+'px;height:'+sz+'px;align-items:center;justify-content:center;border-radius:'+Math.round(sz*0.28)+'px;background:linear-gradient(#ffd86b,#f0a72c);color:#241640;font-weight:900;font-size:'+Math.round(sz*0.55)+'px;line-height:1;flex:none">'+esc(catLetter(cat))+'</span>';
+const gameIc=g=>EMOJI_OK?esc(g.icon||''):catAvatar(g.name||g.cat,34);
+/* لو الجهاز مش بيرسم إيموجي: نشيل أي إيموجي من النصوص اللي بتترسم جوه الألعاب والنوافذ
+   عشان ماتطلعش مربعات فاضية مكان الرموز. الأجهزة العادية مابتدخلش هنا خالص. */
+const EMO_RE=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu;
+const EMO_T=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+const scrubEmoji=root=>{
+  if(EMOJI_OK||!root||!root.nodeType)return;
+  let w,n,ns=[];
+  try{w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null)}catch(e){return}
+  while(n=w.nextNode()){if(n.nodeValue&&EMO_T.test(n.nodeValue))ns.push(n)}
+  ns.forEach(t=>{t.nodeValue=t.nodeValue.replace(EMO_RE,'').replace(/[ \t]{2,}/g,' ')});
+};
+const scrubAll=()=>{scrubEmoji(document.getElementById('stage'));scrubEmoji(document.getElementById('modal'));scrubEmoji(document.getElementById('top'))};
+if(!EMOJI_OK){
+  let t=null;
+  const kick=()=>{if(t)return;t=setTimeout(()=>{t=null;scrubAll()},120)};
+  try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(scrubAll,50));
+  setTimeout(scrubAll,120);
+}
 const store={get:(k,d)=>{try{const v=localStorage.getItem('fg_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('fg_'+k,JSON.stringify(v))}catch(e){}}};
 /* تثبيت التطبيق على الشاشة الرئيسية */
 let bipEvt=null,instDismissed=false;
@@ -131,19 +153,19 @@ const arNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
 function dailyHtml(G){const g=dailyPick(G);if(!g)return'';const st=dailyStreak();
   const done=((store.get('daily',null)||{}).last||'')===dkey();
   return `<div class="panel" id="daycard" data-id="${g.id}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0 2px;cursor:pointer${done?';border:1px solid #69f0ae':''}">
-  <div style="font-size:30px;line-height:1">${gameIc(g)}</div>
+  <div style="line-height:1;display:flex;justify-content:center">${EMOJI_OK?'<span style="font-size:30px">'+esc(g.icon||'')+'</span>':catAvatar(g.name||g.cat,40)}</div>
   <div style="flex:1;min-width:0"><div style="font-size:12px;color:${done?'#69f0ae':'#cdbff5'}">لعبة النهاردة${done?' · خلصتها':''}${st>1?' · '+arNum(st)+' أيام ورا بعض':''}</div><b style="font-size:16px">${g.name}</b></div>
   <button class="btn sm" id="daygo" style="flex:0 0 auto">${done?'العبها تاني':'العبها'}</button></div>`}
 
 /* الشاشة الرئيسية */
-function recentHtml(){if(q||cat!=='الكل')return'';const rc=store.get('recent',[]).map(id=>window.GAMES.find(g=>g.id===id)).filter(Boolean);return rc.length?`<div class="muted" style="margin:8px 0 4px">لعبت قريب</div><div class="rcnt">${rc.map(g=>`<button class="chip rcb" data-id="${g.id}">${gameIc(g)} ${g.name}</button>`).join('')}</div>`:''}
+function recentHtml(){if(q||cat!=='الكل')return'';const rc=store.get('recent',[]).map(id=>window.GAMES.find(g=>g.id===id)).filter(Boolean);return rc.length?`<div class="muted" style="margin:8px 0 4px">لعبت قريب</div><div class="rcnt">${rc.map(g=>`<button class="chip rcb" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}
 function starterHtml(){
   if(q||cat!=='الكل')return '';
   if(achPlayed().length>=3)return '';
   const ids=['memory','opposites','order'];
   const gs=ids.map(id=>window.GAMES.find(g=>g.id===id)).filter(Boolean);
   if(!gs.length)return '';
-  return '<div class="panel" style="margin:8px 0 2px;padding:10px 12px"><div style="font-size:13px;color:#cdbff5;margin-bottom:4px">مش عارف تبدأ منين؟ جرّب دول</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 2px">'+gs.map(g=>'<button class="chip rcb" data-id="'+g.id+'">'+gameIc(g)+' '+esc(g.name)+'</button>').join('')+'</div></div>';
+  return '<div class="panel" style="margin:8px 0 2px;padding:10px 12px"><div style="font-size:13px;color:#cdbff5;margin-bottom:4px">مش عارف تبدأ منين؟ جرّب دول</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 2px">'+gs.map(g=>'<button class="chip rcb" data-id="'+g.id+'">'+esc(g.name)+'</button>').join('')+'</div></div>';
 }
 const NEW_IDS=['wordchain','plural','order','timestable','hamza','tennis','punct','steps','twentyq','jewels','classify','wordsearch','sudoku','dominoes','rhythm','bridge','tower','opposite','diner','rates','weightlift','rowing','numwords','prices','directions','setclock','climb','airport','compass','knapsack'];
 const isNew=id=>NEW_IDS.indexOf(id)>=0;
@@ -279,7 +301,7 @@ function openShareApp(){const m=$('#modal');m.classList.remove('hide');
 function openSuggest(){const m=$('#modal');m.classList.remove('hide');
   const P=plays();const s=suggestGame(m.dataset.sug);const g=s.g;
   m.innerHTML='<div class="box" style="text-align:center"><div class="big">'+SV('target')+' رشّحلي لعبة</div>'+
-    '<div style="font-size:52px;line-height:1.25;margin:10px 0 4px">'+gameIc(g)+'</div>'+
+    '<div style="line-height:1.25;margin:10px 0 4px;display:flex;justify-content:center">'+(EMOJI_OK?'<span style="font-size:52px">'+esc(g.icon||'')+'</span>':catAvatar(g.name||g.cat,56))+'</div>'+
     '<div class="big" style="font-size:22px">'+esc(g.name)+'</div>'+
     '<div class="muted" style="font-size:13px;margin-top:2px">'+esc(g.cat)+' · '+(P[g.id]?('لعبتها '+P[g.id]+' مرة'):'لسه جديدة عليك')+'</div>'+
     '<p class="muted" style="font-size:13px;margin:10px 0 0">'+esc(s.why)+'</p>'+
@@ -294,7 +316,7 @@ function openStats(){const m=$('#modal');m.classList.remove('hide');
   const G=window.GAMES,P=plays(),played=achPlayed().length,tot=achTotalPlays(),w=achStats().wins;
   const cats=new Set(G.map(g=>g.cat)).size,cc=achCatCount(),st=Math.max(dailyStreak(),(store.get('daily',null)||{}).n||0),fv=favs().length;
   const pct=G.length?Math.round(played/G.length*100):0;
-  const top=Object.keys(P).filter(k=>P[k]>0).sort((a,b)=>P[b]-P[a]).slice(0,3).map(k=>{const g=G.find(x=>x.id===k);return g?'<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14"><span>'+gameIc(g)+' '+esc(g.name)+'</span><b class="gold">'+P[g.id]+' جولة</b></div>':''}).join('');
+  const top=Object.keys(P).filter(k=>P[k]>0).sort((a,b)=>P[b]-P[a]).slice(0,3).map(k=>{const g=G.find(x=>x.id===k);return g?'<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14"><span style="display:inline-flex;align-items:center;gap:6px">'+(EMOJI_OK?esc(g.icon||'')+' ':'')+esc(g.name)+'</span><b class="gold">'+P[g.id]+' جولة</b></div>':''}).join('');
   const line=(k,v)=>'<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14"><span class="muted">'+k+'</span><b>'+v+'</b></div>';
   m.innerHTML='<div class="box"><div class="big" style="text-align:center">'+SV('stats')+' إحصائياتي</div>'+
     '<div class="panel" style="margin:10px 0 0;padding:10px 12px"><div style="font-size:15px">لعبت <b class="gold">'+played+'</b> من <b>'+G.length+'</b> لعبة</div>'+
@@ -313,7 +335,7 @@ function openStats(){const m=$('#modal');m.classList.remove('hide');
     else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
   $('#scl').onclick=()=>{m.classList.add('hide');m.innerHTML=''}}
 
-function topHtml(G){if(q||cat!=='الكل')return'';const p=plays();const rec=store.get('recent',[]);const a=G.filter(g=>p[g.id]>0&&rec.indexOf(g.id)<0).sort((x,y)=>p[y.id]-p[x.id]).slice(0,6);return a.length>=3?`<div class="muted" style="margin:8px 0 4px">الأكثر لعباً</div><div class="rcnt">${a.map(g=>`<button class="chip rcb" data-id="${g.id}">${gameIc(g)} ${g.name}</button>`).join('')}</div>`:''}
+function topHtml(G){if(q||cat!=='الكل')return'';const p=plays();const rec=store.get('recent',[]);const a=G.filter(g=>p[g.id]>0&&rec.indexOf(g.id)<0).sort((x,y)=>p[y.id]-p[x.id]).slice(0,6);return a.length>=3?`<div class="muted" style="margin:8px 0 4px">الأكثر لعباً</div><div class="rcnt">${a.map(g=>`<button class="chip rcb" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}
 let cat='الكل',q='',sort=store.get('sort','def')||'def';
 let shown=60,backY=null,backShown=null;
 const BATCH=60;
@@ -341,7 +363,7 @@ function home(){
   const emptyMsg=(cat==='المفضلة')?'لسه مفيش ألعاب في المفضلة — دوس على النجمة فوق أي لعبة':(cat==='جديد')?'مفيش جديد دلوقتي':(cat==='محسّنة')?'مفيش تحديثات دلوقتي':(cat==='لسه مالعبتها')?'مبروك! لعبت كل الألعاب':(nq?'مفيش لعبة بالاسم ده — جرّب كلمة واحدة بس أو دوس «الكل»':'مفيش نتيجة');
   const vis=list.slice(0,shown);
   const cardsHtml=vis.map(g=>`<button class="card" data-id="${g.id}"><span class="fav ${isFav(g.id)?'on':''}" data-fav="${g.id}">${isFav(g.id)?SV('starOn'):SV('star')}</span><span class="ic">${gameIc(g)}</span>${isNew(g.id)?'<span style="display:inline-block;background:#ff6d00;color:#fff;border-radius:8px;font-size:10px;padding:1px 7px;margin:1px 0 2px;font-weight:bold">جديد</span>':''}<b>${g.name}</b><small>${g.desc}</small></button>`).join('')||('<p class="muted">'+emptyMsg+'</p>');
-  $('#stage').innerHTML=`<div class="hero"><div class="big">${SV('gamepad',40)}</div><p><span class="chip" style="background:#2e7d32">مجاني · بدون إعلانات</span></p><p>${G.length} لعبة · مجانية · بدون إنترنت بعد أول فتح</p><p style="font-size:12.5px;margin:6px 0 0">لعبت <b style="color:#ffd54a">${played}</b> من <b>${G.length}</b></p><div style="height:7px;background:rgba(255,255,255,.14);border-radius:5px;width:min(68vw,230px);margin:7px auto 0;overflow:hidden"><div style="height:100%;width:${G.length?Math.round(played/G.length*100):0}%;background:linear-gradient(90deg,#ffd54a,#ff6d00);border-radius:5px"></div></div></div>
+  $('#stage').innerHTML=`<div class="hero"><div class="big"><img src="icon-192.png" width="76" height="76" alt="الفحل جيمنج" style="border-radius:18px;box-shadow:0 8px 22px #0007;display:inline-block"></div><p><span class="chip" style="background:#2e7d32">مجاني · بدون إعلانات</span></p><p>${G.length} لعبة · مجانية · بدون إنترنت بعد أول فتح</p><p style="font-size:12.5px;margin:6px 0 0">لعبت <b style="color:#ffd54a">${played}</b> من <b>${G.length}</b></p><div style="height:7px;background:rgba(255,255,255,.14);border-radius:5px;width:min(68vw,230px);margin:7px auto 0;overflow:hidden"><div style="height:100%;width:${G.length?Math.round(played/G.length*100):0}%;background:linear-gradient(90deg,#ffd54a,#ff6d00);border-radius:5px"></div></div></div>
   ${cat==='الكل'&&!q?dailyHtml(G):''}${starterHtml()}<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><input class="search" id="q" placeholder="دوّر على لعبة (بالعربي أو الإنجليزي)" value="${esc(q)}" style="margin:0;flex:1;min-width:0">${q?`<button class="btn sm alt" id="qclr" aria-label="امسح البحث" style="margin:0;padding:10px 12px;font-size:16px">${SV('close')}</button>`:""}</div>
   ${recentHtml()}${topHtml(G)}<div class="tabs">${cats.map(c=>`<button class="tab ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div><div class="row" style="gap:6px;margin:8px 0 0;flex-wrap:wrap;justify-content:flex-start">${[['def','افتراضي'],['az','أبجدي'],['played','الأكثر لعباً'],['new','الجديد']].map(([k,l])=>`<button class="btn sm ${sort===k?'':'alt'}" data-sort="${k}" style="padding:6px 10px;font-size:12px${sort===k?';background:#ffd54a;color:#1a1030;font-weight:800':''}">${l}</button>`).join('')}</div>
   <div class="row"><button class="btn sm" id="rnd">${unplayedIn(G.filter(inCat)).length?`جديدة عليك (${unplayedIn(G.filter(inCat)).length})`:'لعبة عشوائية'}</button><button class="btn sm alt" id="sug">رشّحلي</button><a class="btn sm alt" href="guide.html" style="text-decoration:none">كيف تلعب</a><button class="btn sm alt" id="achb">${SV('trophy')} أوسمتي ${achUnlocked().length}/${ACH.length}</button></div>${(cat!=='الكل'||nq)?`<div class="muted" style="font-size:12px;margin:4px 0 2px">${list.length} لعبة · لعبت ${list.length-unplayedIn(list).length} منها</div>`:''}<div class="grid">${cardsHtml}</div>${list.length>shown?`<div class="row"><button class="btn sm alt" id="more">أظهر المزيد (${list.length-shown})</button></div>`:''}
@@ -359,7 +381,7 @@ function home(){
   window.scrollTo(0,0);
 }
 function showGuide(id,after){const g=window.GAMES.find(x=>x.id===id),t=window.GUIDES&&GUIDES[id];if(!t)return after&&after();
-  const m=$('#modal');m.classList.remove('hide');m.innerHTML=`<div class="box"><div class="huge" style="text-align:center">${gameIc(g)}</div><div class="big" style="text-align:center">${g.name}</div><h3 class="gold">كيف تلعب؟</h3><p style="line-height:1.9">${t}</p><button class="btn" id="gk">${after?'فهمت، يلا نلعب':'تمام'}</button></div>`;
+  const m=$('#modal');m.classList.remove('hide');m.innerHTML=`<div class="box"><div class="huge" style="text-align:center">${EMOJI_OK?esc(g.icon||''):catAvatar(g.name||g.cat,54)}</div><div class="big" style="text-align:center">${g.name}</div><h3 class="gold">كيف تلعب؟</h3><p style="line-height:1.9">${t}</p><button class="btn" id="gk">${after?'فهمت، يلا نلعب':'تمام'}</button></div>`;
   $('#gk').onclick=()=>{m.classList.add('hide');m.innerHTML='';after&&after()}}
 function shareGame(id){
   const g=window.GAMES.find(x=>x.id===id);if(!g)return;
