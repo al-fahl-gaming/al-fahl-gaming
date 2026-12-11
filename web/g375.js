@@ -98,7 +98,7 @@ add('sudoku','سودوكو','🔢','ألعاب ذكاء','لغز سودوكو ٩
       let h2='';
       for(let v=1;v<=9;v++)h2+='<button data-v="'+v+'" style="width:30px;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#2a2350;color:#fff;font-size:16px;font-weight:700">'+ar(v)+'</button>';
       h2+='<button data-v="0" style="width:52px;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#2a2350;color:#ffd54a;font-size:13px;font-weight:700">مسح</button>';
-      h2+='<button id="sdNt" style="width:96px;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:'+(notesOn?'#ffd54a':'#2a2350')+';color:'+(notesOn?'#241a00':'#fff')+';font-size:12.5px;font-weight:700">✏️ ملاحظات '+(notesOn?'شغالة':'مقفولة')+'</button>';
+      h2+='<button id="sdNt" style="width:96px;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:'+(notesOn?'#ffd54a':'#2a2350')+';color:'+(notesOn?'#241a00':'#fff')+';font-size:12.5px;font-weight:700">ملاحظات '+(notesOn?'شغالة':'مقفولة')+'</button>';
       np.innerHTML=h2;
       const nt=$('#sdNt');
       if(nt)nt.onclick=()=>{notesOn=!notesOn;msg=notesOn?'وضع الملاحظات شغال — دوس رقم عشان تسجله احتمال':'رجعنا للكتابة العادية';beep(notesOn?600:400,.05);paint()};

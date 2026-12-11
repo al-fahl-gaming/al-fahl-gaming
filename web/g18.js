@@ -5,7 +5,7 @@ add('gomoku','خمسة ورا بعض','⭕','ألعاب ذكاء','رتّب ٥ �
   const ar=n=>String(n).split('').map(c=>AR[+c]).join('');
   const start=()=>{
     const BW=340,MG=22,CE=(BW-MG*2)/(N-1);
-    el.innerHTML=`<div class="row" style="flex-wrap:nowrap;gap:6px"><button class="tab ${lvl==='easy'?'on':''}" id="lz" style="flex:1;min-width:0">سهل 🙂</button><button class="tab ${lvl==='hard'?'on':''}" id="lh" style="flex:1;min-width:0">صعب 🤖</button></div>
+    el.innerHTML=`<div class="row" style="flex-wrap:nowrap;gap:6px"><button class="tab ${lvl==='easy'?'on':''}" id="lz" style="flex:1;min-width:0">سهل</button><button class="tab ${lvl==='hard'?'on':''}" id="lh" style="flex:1;min-width:0">صعب</button></div>
       <div class="panel" id="gs" style="text-align:center;padding:8px"><b>دورك (⚫)</b></div>
       <div style="display:flex;justify-content:center;margin-top:6px"><canvas id="gc" width="${BW}" height="${BW}" style="max-width:100%;border-radius:12px;touch-action:none;box-shadow:0 10px 24px rgba(0,0,0,.5)"></canvas></div>`;
     listen($('#lz'),'click',()=>{lvl='easy';store.set('gmlvl',lvl);start()});listen($('#lh'),'click',()=>{lvl='hard';store.set('gmlvl',lvl);start()});

@@ -11,7 +11,7 @@ add('duallane','الطريقين','🚗','ألعاب مهارة','عربيتين
     <span style="white-space:nowrap">سرعة <b id="dlS" style="font-size:17px">1</b></span>
     <span style="white-space:nowrap">أطول <b id="dlB" style="font-size:17px">0</b></span></div>
   <div class="row"><canvas id="dlc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#101a2e;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
-  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="dlr" style="width:100%;font-size:18px;padding:13px">🔄 من جديد</button></div>
+  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="dlr" style="width:100%;font-size:18px;padding:13px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="dlm">دوس فوق تنط اللي فوق · تحت تنط اللي تحت</div>`;
   const cv=$('#dlc',el),g=cv.getContext('2d');
 

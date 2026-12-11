@@ -17,8 +17,8 @@ add('bike','لعبة الدراجة','🚵','ألعاب سرعة','اسحب بس
     <span>أحسن <b id="bkb" style="font-size:19px">${ar(best)}</b></span></div>
   <div class="row"><canvas id="bkc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#8fd0f0;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="row" style="display:flex;gap:10px;max-width:400px;margin:8px auto 0">
-    <button class="btn" id="bkgo" style="flex:1.4;font-size:20px;padding:14px">🚀 سرّع</button>
-    <button class="btn alt" id="bkjp" style="flex:1;font-size:20px;padding:14px">🔄 قفزة</button></div>
+    <button class="btn" id="bkgo" style="flex:1.4;font-size:20px;padding:14px">سرّع</button>
+    <button class="btn alt" id="bkjp" style="flex:1;font-size:20px;padding:14px">قفزة</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="bkh">${msg}</div>`;
   const cv=$('#bkc',el),g=cv.getContext('2d');
   const cardEl=()=>el.querySelector('#bkEnd');

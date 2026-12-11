@@ -19,7 +19,7 @@ add('chairs','الكراسي الموسيقية','🪑','ألعاب سرعة','�
     <span style="white-space:nowrap">أحسن <b id="mcb" style="font-size:18px">${ar(0)}</b></span></div>
   <div class="row"><canvas id="mcc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#191024;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div style="max-width:400px;margin:6px auto 0;height:8px;border-radius:5px;background:#241a3d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden"><div id="mcbf" style="height:100%;width:0%;border-radius:5px;background:#8fe6b0"></div></div>
-  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="mcrs" style="width:100%;font-size:18px;padding:13px">🔄 من جديد</button></div>
+  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="mcrs" style="width:100%;font-size:18px;padding:13px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="mch">${msg}</div>`;
   const cv=$('#mcc',el),g=cv.getContext('2d');
 

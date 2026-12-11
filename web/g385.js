@@ -114,7 +114,7 @@ add('order','رتّب الجملة','🧩','ألعاب كلمات','كلمات �
       '<div class="muted" style="margin-top:6px">أحسن نتيجة '+ar(best)+'</div>'+
       '<div class="muted" style="margin-top:8px;font-size:12.5px;line-height:1.7">لو جملة غلطت فيها، اقراها بصوت عالي — هتلاقي الترتيب الصح طالع لوحده.</div></div>'+
       (missed.length?'<div class="panel" style="margin-top:10px;text-align:right"><div class="big" style="font-size:15px;margin-bottom:4px">راجع الجمل دي</div>'+missed.map(t=>'<div style="font-size:13.5px;line-height:1.9;border-bottom:1px solid #ffffff14;padding:5px 0">'+t+'</div>').join('')+'</div>':'')+
-      '<div class="row" style="margin-top:10px"><button class="btn" id="odAgain" style="flex:1 1 0;white-space:nowrap">العب تاني</button><button class="btn alt" id="odShare" style="flex:1 1 0;white-space:nowrap">📤 شارك نتيجتك</button></div>';
+      '<div class="row" style="margin-top:10px"><button class="btn" id="odAgain" style="flex:1 1 0;white-space:nowrap">العب تاني</button><button class="btn alt" id="odShare" style="flex:1 1 0;white-space:nowrap">شارك نتيجتك</button></div>';
     $('#odAgain').onclick=start;
     $('#odShare').onclick=()=>shareResult('order','رتّبت '+ar(ok)+' جمل من '+ar(ROUNDS)+' في «رتّب الجملة» على الفحل جيمنج');
   }

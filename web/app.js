@@ -1,6 +1,6 @@
 /* Al-Fahl Gaming - core */
 const CREDITS='OG و MAT';
-const VERSION='8.306';
+const VERSION='8.324';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rand=n=>Math.floor(Math.random()*n);
@@ -41,7 +41,7 @@ const catSV=cat=>SV(CAT_SV[cat]||'gamepad');
 const catWord=cat=>String(cat||'').replace('ألعاب','').trim();
 const catLetter=cat=>{const w=catWord(cat);return w?w.charAt(0):'ل'};
 const catAvatar=(cat,sz=34)=>'<span style="display:inline-flex;width:'+sz+'px;height:'+sz+'px;align-items:center;justify-content:center;border-radius:'+Math.round(sz*0.28)+'px;background:linear-gradient(#ffd86b,#f0a72c);color:#241640;font-weight:900;font-size:'+Math.round(sz*0.55)+'px;line-height:1;flex:none">'+esc(catLetter(cat))+'</span>';
-const gameIc=g=>(EMOJI_OK&&g.icon)?esc(g.icon):catAvatar(g.name||g.cat,34);
+const gameIc=g=>(window.giconSvg?window.giconSvg(g,34):catAvatar(g.name||g.cat,34));
 /* لو الجهاز مش بيرسم إيموجي: نشيل أي إيموجي من النصوص اللي بتترسم جوه الألعاب والنوافذ
    عشان ماتطلعش مربعات فاضية مكان الرموز. الأجهزة العادية مابتدخلش هنا خالص. */
 const EMO_RE=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu;
@@ -95,17 +95,32 @@ const trackIntervals=()=>{if(siTrack)return;const ids=[],real=window.setInterval
     ids.forEach(id=>{if(id!==keep){try{clearInterval(id)}catch(e){}}});siTrack.ids=[];window.setInterval=real;siTrack=null}};
 const listen=(t,e,f,o)=>{t.addEventListener(e,f,o);onLeave(()=>t.removeEventListener(e,f,o))};
 let actx;
-function beep(f=600,d=.12,type='sine',v=.15){if(store.get('mute',false))return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function volNow(){const v=store.get('vol',0.7);return Math.max(0,Math.min(1,(typeof v==='number')?v:0.7))}
+function masterNode(){
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended'){try{actx.resume()}catch(e){}}
+  if(!actx.__mg){const g=actx.createGain();g.connect(actx.destination);actx.__mg=g}
+  actx.__mg.gain.value=store.get('mute',false)?0:volNow();
+  return actx.__mg;
+}
+function beep(f=600,d=.12,type='sine',v=.15){
+  if(store.get('mute',false))return;
+  if(f>=700&&d<=.16){SFX.play('good');return}
+  if(f<=250&&d<=.32){SFX.play('bad');return}
+  try{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(masterNode());o.start();o.stop(actx.currentTime+d)}catch(e){}}
 /* ===== Sound layer: procedural WebAudio, no audio files ===== */
 const SFX={
-  note(f,t0,d,type='sine',v=.12){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=actx.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}},
+  note(f,t0,d,type='sine',v=.12){try{const out=masterNode();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=actx.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}catch(e){}},
   play(n){if(store.get('mute',false))return;const s=SFX;
-    if(n==='click')s.note(880,0,.05,'triangle',.06);
+    if(n==='click'||n==='tap'){s.note(760,0,.045,'triangle',.05);s.note(1180,.03,.05,'sine',.03)}
+    else if(n==='good'){s.note(784,0,.10,'triangle',.11);s.note(1047,.09,.16,'triangle',.10)}
+    else if(n==='bad'){s.note(196,0,.14,'sawtooth',.08);s.note(147,.10,.20,'sawtooth',.07)}
+    else if(n==='tick'){s.note(1200,0,.035,'square',.05)}
     else if(n==='win'){[523,659,784,1047].forEach((f,i)=>s.note(f,i*.11,.22,'triangle',.13))}
     else if(n==='lose'){[392,330,262,196].forEach((f,i)=>s.note(f,i*.16,.28,'sawtooth',.07))}
     else if(n==='coin'){s.note(988,0,.07,'square',.06);s.note(1319,.07,.16,'square',.06)}},
   mus:null,
-  startMusic(){const s=SFX;if(s.mus)return;const P=[262,294,330,392,440,392,330,294];let i=0;s.mus=setInterval(()=>{if(store.get('mute',false)||!store.get('music',false))return;s.note(P[i%8]*(i%16<8?1:1.5),0,.5,'sine',.045);if(i%4===0)s.note(P[0]/2,0,.9,'triangle',.05);i++},420)},
+  startMusic(){const s=SFX;if(s.mus)return;if(!store.get('music',false)||store.get('mute',false))return;const P=[262,294,330,392,440,392,330,294];let i=0;s.mus=setInterval(()=>{if(store.get('mute',false)||!store.get('music',false))return;const inGame=window.__curGame&&!document.getElementById('back').classList.contains('hide');if(inGame)return;s.note(P[i%8]*(i%16<8?1:1.5),0,.5,'sine',.045);if(i%4===0)s.note(P[0]/2,0,.9,'triangle',.05);i++},420)},
   stopMusic(){if(SFX.mus){clearInterval(SFX.mus);SFX.mus=null}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.card,.btn,a.btn');if(b&&b.id!=='snd')SFX.play('click')},true);
@@ -116,12 +131,34 @@ if(store.get('music',false))document.addEventListener('pointerdown',()=>SFX.star
 function confetti(){if(store.get('mute',false)&&false)return;try{const cv=document.createElement('canvas');cv.className='cfx';cv.width=innerWidth;cv.height=innerHeight;cv.style.borderRadius='0';cv.style.boxShadow='none';document.body.appendChild(cv);onLeave(()=>{try{cv.remove()}catch(e){}});const x=cv.getContext('2d'),C=['#ffd54a','#ff5252','#69f0ae','#40c4ff','#b388ff','#ff80ab'];const P=Array.from({length:90},()=>({x:cv.width/2+(Math.random()-.5)*120,y:cv.height*.35,vx:(Math.random()-.5)*11,vy:-Math.random()*11-3,s:5+Math.random()*6,c:C[Math.random()*6|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));let f=0;const id=setInterval(()=>{x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});if(++f>80){clearInterval(id);cv.remove()}},20)}catch(e){}}
 function buzz(ms=40){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 /* عداد تنازلي بسيط */
-function countdown(sec,onTick,onEnd){let t=sec;onTick(t);const id=setInterval(()=>{t--;onTick(t);if(t<=0){clearInterval(id);onEnd&&onEnd()}},1000);onLeave(()=>clearInterval(id));return ()=>clearInterval(id)}
+function countdown(sec,onTick,onEnd){let t=sec;onTick(t);const id=setInterval(()=>{t--;if(t>0&&t<=5){try{SFX.play('tick')}catch(e){}}onTick(t);if(t<=0){clearInterval(id);onEnd&&onEnd()}},1000);onLeave(()=>clearInterval(id));return ()=>clearInterval(id)}
 
 /* اللاعبين (أسماء الأصحاب) */
 let PL=store.get('players',[]);
 const players=()=>PL;
 function savePl(){store.set('players',PL)}
+function openSound(){
+  const m=$('#modal');m.classList.remove('hide');
+  const draw=()=>{
+    const vol=Math.round(volNow()*100);
+    const muted=store.get('mute',false),mus=store.get('music',false);
+    m.innerHTML=`<div class="box"><div class="big">الصوت</div>
+      <p class="muted">الموسيقى بتشتغل في الصفحة الرئيسية، والمؤثرات جوّه الألعاب. الإعداد بيتحفظ.</p>
+      <div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+        <span class="muted" style="font-size:13px;min-width:56px">مستوى الصوت</span>
+        <input id="svol" type="range" min="0" max="100" step="5" value="${vol}" style="flex:1;accent-color:#ffd54a">
+        <b class="gold" id="svolv" style="min-width:34px;text-align:center">${vol}</b>
+      </div>
+      <div class="row"><button class="btn ${muted?'':'alt'}" id="smute" style="flex:1">${muted?'الصوت مقفول':'الصوت شغال'}</button><button class="btn ${mus?'':'alt'}" id="smus" style="flex:1">${mus?'الموسيقى شغالة':'الموسيقى مقفولة'}</button></div>
+      <button class="btn" id="sclose" style="margin-top:10px">تمام</button></div>`;
+    const r=$('#svol');
+    r.oninput=()=>{store.set('vol',(+r.value)/100);const l=$('#svolv');if(l)l.textContent=r.value;if(!store.get('mute',false))SFX.play('click')};
+    $('#smute').onclick=()=>{store.set('mute',!store.get('mute',false));if(!store.get('mute',false))SFX.play('good');draw()};
+    $('#smus').onclick=()=>{const on=!store.get('music',false);store.set('music',on);if(on){SFX.startMusic()}else{SFX.stopMusic()}draw()};
+    $('#sclose').onclick=()=>{m.classList.add('hide');m.innerHTML='';home()};
+  };
+  draw();
+}
 function openPlayers(after){
   const m=$('#modal');m.classList.remove('hide');
   const draw=()=>{m.innerHTML=`<div class="box"><div class="big">${SV('players')} اللاعبين</div><p class="muted">اكتب أسماء أصحابك. الأسماء بتتحفظ وتشتغل في كل الألعاب (عجلة الحظ، الجاسوس، المافيا...).</p>
@@ -182,7 +219,7 @@ const arNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
 function dailyHtml(G){const g=dailyPick(G);if(!g)return'';const st=dailyStreak();
   const done=((store.get('daily',null)||{}).last||'')===dkey();
   return `<div class="panel" id="daycard" data-id="${g.id}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0 2px;cursor:pointer${done?';border:1px solid #69f0ae':''}">
-  <div style="line-height:1;display:flex;justify-content:center">${EMOJI_OK?'<span style="font-size:30px">'+esc(g.icon||'')+'</span>':catAvatar(g.name||g.cat,40)}</div>
+  <div style="line-height:1;display:flex;justify-content:center">${window.giconSvg?window.giconSvg(g,40):catAvatar(g.name||g.cat,40)}</div>
   <div style="flex:1;min-width:0"><div style="font-size:12px;color:${done?'#69f0ae':'#cdbff5'}">لعبة النهاردة${done?' · خلصتها':''}${st>1?' · '+arNum(st)+' أيام ورا بعض':''}</div><b style="font-size:16px">${g.name}</b></div>
   <button class="btn sm" id="daygo" style="flex:0 0 auto">${done?'العبها تاني':'العبها'}</button></div>`}
 
@@ -330,7 +367,7 @@ function openShareApp(){const m=$('#modal');m.classList.remove('hide');
 function openSuggest(){const m=$('#modal');m.classList.remove('hide');
   const P=plays();const s=suggestGame(m.dataset.sug);const g=s.g;
   m.innerHTML='<div class="box" style="text-align:center"><div class="big">'+SV('target')+' رشّحلي لعبة</div>'+
-    '<div style="line-height:1.25;margin:10px 0 4px;display:flex;justify-content:center">'+(EMOJI_OK?'<span style="font-size:52px">'+esc(g.icon||'')+'</span>':catAvatar(g.name||g.cat,56))+'</div>'+
+    '<div style="line-height:1.25;margin:10px 0 4px;display:flex;justify-content:center">'+(window.giconSvg?window.giconSvg(g,52):catAvatar(g.name||g.cat,56))+'</div>'+
     '<div class="big" style="font-size:22px">'+esc(g.name)+'</div>'+
     '<div class="muted" style="font-size:13px;margin-top:2px">'+esc(g.cat)+' · '+(P[g.id]?('لعبتها '+P[g.id]+' مرة'):'لسه جديدة عليك')+'</div>'+
     '<p class="muted" style="font-size:13px;margin:10px 0 0">'+esc(s.why)+'</p>'+
@@ -376,8 +413,42 @@ function searchScore(g,qw){const n=g._n;if(!n)return 0;let s=0;
     else if(n.id.indexOf(w)>=0)b=35;else if(n.cat.indexOf(w)>=0)b=18;else if(n.desc.indexOf(w)>=0)b=12;
     if(!b)return 0;s+=b}
   return s+(n.name.indexOf(qw[0])===0?10:0)}
+const FEATURED=['chase3d'];
+function featEntry(){
+  if(q||cat!=='الكل')return '';
+  return '<button id="featgo" style="width:100%;display:flex;align-items:center;gap:12px;padding:16px 14px;margin:8px 0 10px;text-align:right;background:linear-gradient(135deg,#4a1f6b,#8a2f6e 55%,#c0504d);border:2px solid #ffd54a;border-radius:18px;box-shadow:0 12px 28px #00000088;cursor:pointer">'
+   +'<span style="flex:none;width:34px;height:34px;color:#ffd54a">'+SV('starOn')+'</span>'
+   +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px;color:#fff">الألعاب المميزة</b><span style="display:block;font-size:12.5px;color:#ffd54a;margin-top:2px">ألعاب مختارة على حقها — ابدأ من هنا</span></span>'
+   +'<span class="chip" style="background:#ffd54a;color:#241033;font-weight:700;flex:none">ادخل</span></button>';
+}
+function openFeatured(){
+  const m=$('#modal');m.classList.remove('hide');
+  const G=window.GAMES;
+  const F=FEATURED.map(id=>G.find(g=>g.id===id)).filter(Boolean);
+  const seen=store.get('promoSeen',false);
+  const promo=seen?'':'<div class="panel" id="promo" style="margin:0 0 12px;background:linear-gradient(135deg,#3a1f5c,#6b2f6e);border:1px solid #ffd54a66;padding:14px">'
+    +'<div style="font-size:15.5px;font-weight:700;margin-bottom:6px">الألعاب دي حاجة تانية خالص</div>'
+    +'<div style="font-size:13px;line-height:1.65">دي ألعاب شغل خاص، معمولة مخصوص. لو عجبتك، قيّم التطبيق ٥ نجوم وشاركه مع أصحابك — التقييم بيفرق معانا جداً.</div>'
+    +'<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" id="prshare">'+SV('share')+' شارك التطبيق</button><button class="btn sm alt" id="prok">تمام</button></div></div>';
+  const cards=F.map(g=>'<button class="card featc" data-id="'+g.id+'" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px;text-align:right;background:linear-gradient(135deg,#3a1f5c,#6b2f6e 55%,#a3455f);border:1px solid #ffd54a66;box-shadow:0 12px 26px #00000066;margin:0 0 10px">'
+    +'<span class="ic" style="width:58px;height:58px;flex:none">'+gameIc(g)+'</span>'
+    +'<span style="flex:1;min-width:0"><b style="display:block;font-size:17px;margin-bottom:2px">'+esc(g.name)+'</b>'
+    +'<span class="muted" style="font-size:12px;display:block;line-height:1.35">'+esc(g.desc||'')+'</span></span>'
+    +'<span class="chip" style="background:#ffd54a;color:#1a1030;font-weight:700;flex:none">العب</span></button>').join('');
+  m.innerHTML='<div class="box"><div class="big" style="text-align:center">'+SV('starOn')+' الألعاب المميزة</div>'
+    +'<p class="muted" style="text-align:center;margin:4px 0 12px">ألعاب مختارة، مش زي الـ'+G.length+' لعبة التانيين</p>'
+    +promo+cards
+    +'<div class="row" style="margin-top:6px;position:sticky;bottom:-18px;background:#1d1040;padding:10px 0 4px"><button class="btn sm alt" id="fcl">تمام</button></div></div>';
+  $$('.featc').forEach(b=>b.onclick=()=>{m.classList.add('hide');m.innerHTML='';openGame(b.dataset.id)});
+  $('#fcl').onclick=()=>{m.classList.add('hide');m.innerHTML=''};
+  const sh=$('#prshare');
+  if(sh)sh.onclick=()=>{store.set('promoSeen',true);const p=$('#promo');if(p)p.remove();try{openShareApp()}catch(e){}};
+  const ok=$('#prok');
+  if(ok)ok.onclick=()=>{store.set('promoSeen',true);const p=$('#promo');if(p)p.remove()};
+}
 function home(){
-  TOK++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];
+  TOK++;try{if(store.get('music',false)&&!store.get('mute',false))SFX.startMusic()}catch(e){}
+  cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];
   $('#title').textContent='الفحل جيمنج';{const t0=$('#top');if(t0)t0.classList.remove('ingame')}$('#back').classList.add('hide');$('#hlp').classList.add('hide');{const s=$('#shr');if(s)s.classList.add('hide')}{const rs=$('#rst');if(rs)rs.classList.add('hide')}{const f=$('#fsb');if(f)f.classList.add('hide')}
   const G=window.GAMES;const cats=['الكل','جديد','محسّنة','لسه مالعبتها','المفضلة',...new Set(G.map(g=>g.cat))];
   const nq=norm(q);const P=plays();const played=G.filter(g=>P[g.id]>0).length;
@@ -393,6 +464,7 @@ function home(){
   const vis=list.slice(0,shown);
   const cardsHtml=vis.map(g=>`<button class="card" data-id="${g.id}"><span class="fav ${isFav(g.id)?'on':''}" data-fav="${g.id}">${isFav(g.id)?SV('starOn'):SV('star')}</span><span class="ic">${gameIc(g)}</span>${isNew(g.id)?'<span style="display:inline-block;background:#ff6d00;color:#fff;border-radius:8px;font-size:10px;padding:1px 7px;margin:1px 0 2px;font-weight:bold">جديد</span>':''}<b>${g.name}</b><small>${g.desc}</small></button>`).join('')||('<p class="muted">'+emptyMsg+'</p>');
   $('#stage').innerHTML=`<div class="hero"><div class="big"><img src="icon-192.png" width="76" height="76" alt="الفحل جيمنج" style="border-radius:18px;box-shadow:0 8px 22px #0007;display:inline-block"></div><p><span class="chip" style="background:#2e7d32">مجاني · بدون إعلانات</span></p><p>${G.length} لعبة · مجانية · بدون إنترنت بعد أول فتح</p><p style="font-size:12.5px;margin:6px 0 0">لعبت <b style="color:#ffd54a">${played}</b> من <b>${G.length}</b></p><div style="height:7px;background:rgba(255,255,255,.14);border-radius:5px;width:min(68vw,230px);margin:7px auto 0;overflow:hidden"><div style="height:100%;width:${G.length?Math.round(played/G.length*100):0}%;background:linear-gradient(90deg,#ffd54a,#ff6d00);border-radius:5px"></div></div></div>
+  ${featEntry()}
   <div class="panel" id="mkgo" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0 0;cursor:pointer"><span style="font-size:20px;line-height:1">${SV('players')}</span><div style="flex:1;min-width:0;text-align:right"><b style="font-size:15px">صناع التطبيق</b><div class="muted" style="font-size:12px">OG و MAT</div></div><span class="btn sm" style="padding:6px 12px;flex:0 0 auto">شوف</span></div>
   ${cat==='الكل'&&!q?dailyHtml(G):''}${starterHtml()}<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><input class="search" id="q" placeholder="دوّر على لعبة (بالعربي أو الإنجليزي)" value="${esc(q)}" style="margin:0;flex:1;min-width:0">${q?`<button class="btn sm alt" id="qclr" aria-label="امسح البحث" style="margin:0;padding:10px 12px;font-size:16px">${SV('close')}</button>`:""}</div>
   ${recentHtml()}${topHtml(G)}<div class="tabs">${cats.map(c=>`<button class="tab ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div><div class="row" style="gap:6px;margin:8px 0 0;flex-wrap:wrap;justify-content:flex-start">${[['def','افتراضي'],['az','أبجدي'],['played','الأكثر لعباً'],['new','الجديد']].map(([k,l])=>`<button class="btn sm ${sort===k?'':'alt'}" data-sort="${k}" style="padding:6px 10px;font-size:12px${sort===k?';background:#ffd54a;color:#1a1030;font-weight:800':''}">${l}</button>`).join('')}</div>
@@ -408,11 +480,11 @@ function home(){
   $$('.tab').forEach(b=>b.onclick=()=>{cat=b.dataset.c;shown=BATCH;home()});$$('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;store.set('sort',sort);shown=BATCH;home()});
   {const mb=$('#more');if(mb)mb.onclick=()=>{const y=window.scrollY;shown+=BATCH*2;home();window.scrollTo(0,y)}}
   {const ab=$('#achb');if(ab)ab.onclick=openAch}{const sb=$('#stb');if(sb)sb.onclick=openStats}{const sg=$('#sug');if(sg)sg.onclick=openSuggest}{const cb=$('#catb');if(cb)cb.onclick=openCats}$$('.card').forEach(b=>b.onclick=()=>openGame(b.dataset.id));
-  $$('.fav').forEach(f=>f.onclick=e=>{e.stopPropagation();e.preventDefault();const y=window.scrollY;toggleFav(f.dataset.fav);checkAch();home();window.scrollTo(0,y)});$$('.rcb').forEach(b=>b.onclick=()=>openGame(b.dataset.id));{const ib=$('#inst');if(ib)ib.onclick=installApp}{const nb=$('#achNudge');if(nb)nb.onclick=openAch}{const shb=$('#shb');if(shb)shb.onclick=openShareApp}$('#snd').onclick=()=>{store.set('mute',!store.get('mute',false));home()};$('#mus').onclick=()=>{const on=!store.get('music',false);store.set('music',on);if(on)SFX.startMusic();else SFX.stopMusic();home()};
+  $$('.fav').forEach(f=>f.onclick=e=>{e.stopPropagation();e.preventDefault();const y=window.scrollY;toggleFav(f.dataset.fav);checkAch();home();window.scrollTo(0,y)});$$('.rcb').forEach(b=>b.onclick=()=>openGame(b.dataset.id));{const fg=$('#featgo');if(fg)fg.onclick=openFeatured}{const ib=$('#inst');if(ib)ib.onclick=installApp}{const nb=$('#achNudge');if(nb)nb.onclick=openAch}{const shb=$('#shb');if(shb)shb.onclick=openShareApp}$('#snd').onclick=openSound;$('#mus').onclick=()=>{const on=!store.get('music',false);store.set('music',on);if(on)SFX.startMusic();else SFX.stopMusic();home()};
   window.scrollTo(0,0);
 }
 function showGuide(id,after){const g=window.GAMES.find(x=>x.id===id),t=window.GUIDES&&GUIDES[id];if(!t)return after&&after();
-  const m=$('#modal');m.classList.remove('hide');m.innerHTML=`<div class="box"><div class="huge" style="text-align:center">${EMOJI_OK?esc(g.icon||''):catAvatar(g.name||g.cat,54)}</div><div class="big" style="text-align:center">${g.name}</div><h3 class="gold">كيف تلعب؟</h3><p style="line-height:1.9">${t}</p><button class="btn" id="gk">${after?'فهمت، يلا نلعب':'تمام'}</button></div>`;
+  const m=$('#modal');m.classList.remove('hide');m.innerHTML=`<div class="box"><div class="huge" style="text-align:center">${window.giconSvg?window.giconSvg(g,54):catAvatar(g.name||g.cat,54)}</div><div class="big" style="text-align:center">${g.name}</div><h3 class="gold">كيف تلعب؟</h3><p style="line-height:1.9">${t}</p><button class="btn" id="gk">${after?'فهمت، يلا نلعب':'تمام'}</button></div>`;
   $('#gk').onclick=()=>{m.classList.add('hide');m.innerHTML='';after&&after()}}
 function shareGame(id){
   const g=window.GAMES.find(x=>x.id===id);if(!g)return;
@@ -469,6 +541,7 @@ function openMakers(){
 }
 
 function openGame(id,force){
+  try{SFX.stopMusic()}catch(e){}
   backY=window.scrollY;backShown=shown;
   TOK++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];
   const stopTrack=trackIntervals();if(stopTrack)cleanups.push(stopTrack);

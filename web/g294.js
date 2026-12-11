@@ -72,7 +72,7 @@ add('seega','سيجة','⚫','ألعاب ذكاء','السيجة المصرية 
     <span style="white-space:nowrap">الخصم <b id="sgb" style="font-size:18px">10</b></span>
     <span style="white-space:nowrap">انتصارات <b id="sgw" style="font-size:18px">0</b></span></div>
   <div class="row"><canvas id="sgc" width="640" height="420" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#1a1029;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
-  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="sgr" style="width:100%;font-size:18px;padding:13px">🔄 من جديد</button></div>
+  <div class="row" style="max-width:400px;margin:8px auto 0"><button class="btn alt" id="sgr" style="width:100%;font-size:18px;padding:13px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="sgm"></div>`;
   const cv=$('#sgc',el),g=cv.getContext('2d');
 

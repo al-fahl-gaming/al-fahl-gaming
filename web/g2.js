@@ -13,7 +13,7 @@ add('c4','أربعة في صف','🔴','ألعاب ذكاء','Connect 4',el=>{
     #c4c{display:block;margin:10px auto 0;border-radius:16px;touch-action:manipulation;box-shadow:0 12px 28px #000b}
     `;document.head.appendChild(st)}
   const R=6,C=7;
-  el.innerHTML=`<div class="panel"><div class="big">اختار الوضع</div><div class="muted">وصّل ٤ قطع في صف واحد</div></div><div class="c4menu"><button data-m="pce">ضد الموبايل (سهل) 🙂</button><button data-m="pc">ضد الموبايل (صعب) 🤖</button><button class="alt" data-m="fr">ضد صاحبي 👫</button></div>`;
+  el.innerHTML=`<div class="panel"><div class="big">اختار الوضع</div><div class="muted">وصّل ٤ قطع في صف واحد</div></div><div class="c4menu"><button data-m="pce">ضد الموبايل (سهل)</button><button data-m="pc">ضد الموبايل (صعب)</button><button class="alt" data-m="fr">ضد صاحبي</button></div>`;
   $$('button[data-m]',el).forEach(b=>listen(b,'click',()=>play(b.dataset.m)));
   function play(mode){
     let g,t,win,anim=null,cv=null,c=null,BS=332,frame=15,cell=43,DPR=1,onR=null,winLine=null;

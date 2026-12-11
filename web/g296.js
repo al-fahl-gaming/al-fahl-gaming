@@ -39,8 +39,8 @@ add('kakuro','كاكورو','🔢','ألعاب ذكاء','الكاكورو: كل
   <div id="kkg" style="display:grid;gap:3px;max-width:400px;margin:0 auto;background:#150f22;padding:6px;border-radius:14px;box-shadow:0 10px 24px #0006"></div>
   <div id="kkp" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:10px auto 0"></div>
   <div class="row" style="max-width:400px;margin:8px auto 0;display:flex;gap:8px">
-    <button class="btn" id="kkc" style="flex:1;font-size:17px;padding:12px">✅ تحقق</button>
-    <button class="btn alt" id="kkr" style="flex:1;font-size:17px;padding:12px">🔄 من جديد</button></div>
+    <button class="btn" id="kkc" style="flex:1;font-size:17px;padding:12px">تحقق</button>
+    <button class="btn alt" id="kkr" style="flex:1;font-size:17px;padding:12px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="kkm"></div>`;
   const gEl=$('#kkg',el),pEl=$('#kkp',el);
 

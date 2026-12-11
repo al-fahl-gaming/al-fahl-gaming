@@ -15,7 +15,7 @@ add('boom','لعبة البوميرانج','🌀','ألعاب مهارة','ار�
     <span>أحسن <b id="bmb" style="font-size:18px">${best}</b></span></div>
   <div class="row"><canvas id="bmc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#f6c98a;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="row" style="display:flex;gap:10px;max-width:400px;margin:8px auto 0">
-    <button class="btn" id="bmgo" style="flex:1.4;font-size:20px;padding:14px">🌀 ارمي</button>
+    <button class="btn" id="bmgo" style="flex:1.4;font-size:20px;padding:14px">ارمي</button>
     <button class="btn alt" id="bmrs" style="flex:1;font-size:17px;padding:14px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="bmh">${msg}</div>`;
   const cv=$('#bmc',el),g=cv.getContext('2d');

@@ -78,7 +78,7 @@ add('liar','مين الكاذب؟','🕵️','ألعاب ذكاء','3 صنادي
         let bg='',bd='';
         if(phase==='done'&&k===loc){bg='#1c5c3a';bd='2px solid #2ecc71'}
         else if(phase==='done'&&k===picked){bg='#6b1f2c';bd='2px solid #e74c3c'}
-        return '<button class="btn" data-k="'+k+'" style="font-size:20px;padding:16px;background:'+(bg||'')+';border:'+(bd||'')+'">📦 '+b+'</button>';
+        return '<button class="btn" data-k="'+k+'" style="font-size:20px;padding:16px;background:'+(bg||'')+';border:'+(bd||'')+'">'+b+'</button>';
       }).join('');
       q('lrO').querySelectorAll('button').forEach(b=>{b.onclick=()=>pick(+b.dataset.k)});
       q('lrNW').style.display=phase==='done'?'block':'none';

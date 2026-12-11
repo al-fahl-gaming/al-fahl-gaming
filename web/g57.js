@@ -36,7 +36,7 @@ add('roulette','روليت','🎰','ألعاب حظ','راهن بفلوس وهم
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${[10,50,100,250].map(v=>`<button class="btn ${v===bet?'':'alt'}" style="flex:1 1 0;white-space:nowrap;padding:10px 4px" data-b="${v}">${ar(v)}</button>`).join('')}</div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px">${types.map(t=>`<button class="btn ${sel&&sel.k===t[0]?'':'alt'}" data-t="${t[0]}" style="font-size:13px;white-space:nowrap">${t[1]}</button>`).join('')}</div>
       ${sel&&sel.k==='n'?`<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:8px">${Array.from({length:37},(_,i)=>`<button class="btn ${sel.n===i?'':'alt'}" style="padding:6px 0" data-n="${i}">${ar(i)}</button>`).join('')}</div>`:''}
-      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="sp">لف العجلة 🎡</button></div>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="sp">لف العجلة</button></div>
       <p class="muted" style="text-align:center">آخر الأرقام: ${last.map(ar).join(' · ')||'—'}</p><p class="muted" style="text-align:center">فلوس وهمية للتسلية بس، مفيش أي فلوس حقيقية.</p>`;
       $$('[data-b]',$('#rui',el)).forEach(b=>listen(b,'click',()=>{if(!spinning){bet=+b.dataset.b;draw()}}));
       $$('[data-t]',$('#rui',el)).forEach(b=>listen(b,'click',()=>{if(!spinning){sel={k:b.dataset.t,n:sel&&sel.n};draw()}}));

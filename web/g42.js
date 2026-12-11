@@ -15,7 +15,7 @@ add('ladders','السلم والثعبان','🐍','ألعاب حظ','سباق �
     el.innerHTML=`<div class="panel" style="text-align:center;padding:8px" id="ldm"><b>${msg}</b></div>
       <div class="muted" style="text-align:center;font-size:12px;margin-top:4px">${two?'ضد صاحبك':'ضد البوت'}${two?'':' · سجلك: <b class="gold">'+rec.w+'</b> كسبت · <b>'+rec.l+'</b> خسرت'}</div>
       <div style="display:flex;justify-content:center;margin-top:6px"><canvas id="ldc" width="${BW}" height="${BW}" style="max-width:100%;border-radius:16px;touch-action:none;box-shadow:0 10px 24px rgba(0,0,0,.5)"></canvas></div>
-      <div class="row" style="justify-content:center;gap:10px;margin-top:10px;flex-wrap:nowrap"><canvas id="ldd" width="54" height="54" style="border-radius:10px"></canvas><button class="btn" id="rl" style="flex:1;min-width:0">🎲 ارمي النرد</button><button class="btn sm alt" id="nw" style="flex:0 0 106px;font-size:12px;padding:9px 4px;white-space:nowrap">من الأول</button></div>
+      <div class="row" style="justify-content:center;gap:10px;margin-top:10px;flex-wrap:nowrap"><canvas id="ldd" width="54" height="54" style="border-radius:10px"></canvas><button class="btn" id="rl" style="flex:1;min-width:0">ارمي النرد</button><button class="btn sm alt" id="nw" style="flex:0 0 106px;font-size:12px;padding:9px 4px;white-space:nowrap">من الأول</button></div>
       <div style="text-align:center;opacity:.7;font-size:12px;margin-top:6px">سلّم بيطلّع · ثعابين بتنزّل · لازم توصل ١٠٠ بالظبط</div>
       <div style="text-align:center;margin-top:8px"><button class="btn sm alt" id="ldmm">تغيير الوضع</button></div>`;
     const cv=$('#ldc'),c=cv.getContext('2d'),dv=$('#ldd'),dc=dv.getContext('2d');

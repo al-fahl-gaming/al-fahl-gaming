@@ -162,7 +162,7 @@ add('neverhave','عمري ما','🙊','ألعاب جماعية','لعبة أص�
         <div class="muted" style="font-size:13px">دور</div>
         <div class="gold" style="font-size:20px;font-weight:800">${nm}</div>
         <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-          <button class="btn" id="nhYes" style="font-size:15px;padding:13px">عملتها 🙋</button>
+          <button class="btn" id="nhYes" style="font-size:15px;padding:13px">عملتها</button>
           <button class="btn alt" id="nhNo" style="font-size:15px;padding:13px">لأ</button></div>
       </div>
       <div class="muted" style="text-align:center;font-size:13px;margin-top:8px">جولة ${idx+1} من ${CNT}${flash?' · '+flash:''}</div>

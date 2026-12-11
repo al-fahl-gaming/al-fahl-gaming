@@ -11,8 +11,8 @@ add('yoyo','لعبة اليويو','🪀','ألعاب مهارة','اليويو 
     <span style="white-space:nowrap">أحسن <b class="gold" id="yyb" style="font-size:18px">0</b></span></div>
   <div class="row"><canvas id="yyc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#1b1030;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="row" id="yybtns" style="display:flex;gap:10px;max-width:400px;margin:8px auto 0">
-    <button class="btn" id="yygo" style="flex:1.4;font-size:20px;padding:14px">🖐️ نطّة</button>
-    <button class="btn alt" id="yyrs" style="flex:1;font-size:18px;padding:14px">🔄 من جديد</button></div>
+    <button class="btn" id="yygo" style="flex:1.4;font-size:20px;padding:14px">نطّة</button>
+    <button class="btn alt" id="yyrs" style="flex:1;font-size:18px;padding:14px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="yyh">دوس لما اليويو يبقى جوّه الحلقة</div>`;
   const cv=$('#yyc',el),g=cv.getContext('2d');
 

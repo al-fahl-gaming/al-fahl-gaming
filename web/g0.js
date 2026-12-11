@@ -5,7 +5,7 @@ const add=(id,name,icon,cat,desc,run)=>GAMES.push({id,name,icon,cat,desc,run});
 function signPad(el,name,done,label){
   el.innerHTML=`<div class="panel"><div class="muted">${label||'امضي باسمك بإصبعك عشان تشوف دورك ✍️'}</div><div class="big gold">${esc(name)}</div></div>
   <div class="row"><canvas id="sg" width="320" height="190" style="width:100%;max-width:340px;background:#fffdf5;touch-action:none;border-radius:16px;border:3px dashed #ffb300"></canvas></div>
-  <div class="row"><button class="btn sm alt" id="sc">مسح 🧽</button><button class="btn sm" id="so" disabled style="opacity:.4">تأكيد ✅</button></div><div class="muted" id="sh" style="text-align:center">ارسم أي توقيع أو اكتب اسمك</div>`;
+  <div class="row"><button class="btn sm alt" id="sc">مسح</button><button class="btn sm" id="so" disabled style="opacity:.4">تأكيد</button></div><div class="muted" id="sh" style="text-align:center">ارسم أي توقيع أو اكتب اسمك</div>`;
   const cv=$('#sg'),c=cv.getContext('2d');let ink=0,last=null,down=false;
   c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#1a1040';
   const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
@@ -26,7 +26,7 @@ function scratchCard(el,name,secret,next,btn,hideName){
   let down=false,last=null,mv=0,done=false;
   const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*230/r.height]};
   const pct=()=>{const d=c.getImageData(0,0,340,230).data;let t=0,n=0;for(let y=0;y<230;y+=6)for(let x=0;x<340;x+=6){n++;if(d[(y*340+x)*4+3]<40)t++}return t/n};
-  const check=()=>{if(done)return;const p=pct();$('#pc').textContent='اتكشف '+Math.round(Math.min(1,p/.45)*100)+' من 100';$('#sb').style.width=Math.min(100,p/.45*100)+'%';if(p>=.45){done=true;cv.style.opacity=0;cv.style.pointerEvents='none';$('#pc').textContent='';$('#nxw').innerHTML=`<button class="btn alt" id="nx">${btn||'إخفاء وتمرير للتالي 🙈'}</button>`;$('#nx').onclick=next;beep(700,.1)}};
+  const check=()=>{if(done)return;const p=pct();$('#pc').textContent='اتكشف '+Math.round(Math.min(1,p/.45)*100)+' من 100';$('#sb').style.width=Math.min(100,p/.45*100)+'%';if(p>=.45){done=true;cv.style.opacity=0;cv.style.pointerEvents='none';$('#pc').textContent='';$('#nxw').innerHTML=`<button class="btn alt" id="nx">${btn||'إخفاء وتمرير للتالي '}</button>`;$('#nx').onclick=next;beep(700,.1)}};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();down=true;last=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}c.beginPath();c.arc(last[0],last[1],23,0,7);c.fill()});
   cv.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const p=pt(e);c.beginPath();c.moveTo(last[0],last[1]);c.lineTo(p[0],p[1]);c.stroke();last=p;if(++mv%4===0)check()});
   const up=()=>{down=false;check()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -49,7 +49,7 @@ add('spy','من الجاسوس؟','🕵️','ألعاب جماعية','توقي�
     el.innerHTML=`<div class="panel"><div class="big">إعدادات الجولة</div><div>${chips(ps)}</div></div>
     <div class="panel row" style="justify-content:space-between"><b>عدد الجواسيس</b><span>${stp('spies',cfg.spies)}</span></div>
     <div class="panel row" style="justify-content:space-between"><b>أسئلة لكل لاعب</b><span>${stp('q',cfg.q)}</span></div>
-    <p class="muted" style="text-align:center">كل لاعب بيفرك كارت عشان يعرف دوره، وبعدين كل واحد يسأل ${cfg.q} أسئلة لحد، وبعدها تصويت.</p><button class="btn" id="go">ابدأ 🕵️</button>`;
+    <p class="muted" style="text-align:center">كل لاعب بيفرك كارت عشان يعرف دوره، وبعدين كل واحد يسأل ${cfg.q} أسئلة لحد، وبعدها تصويت.</p><button class="btn" id="go">ابدأ</button>`;
     wireStp(el,cfg,{spies:[1,maxS],q:[1,5]},setup);$('#go').onclick=start};
   let word,spies,i;
   const start=()=>{word=pick(SPY_WORDS);spies=shuffle([...Array(n).keys()]).slice(0,cfg.spies);i=0;rev()};
@@ -80,13 +80,13 @@ add('mafia','مافيا','🔪','ألعاب جماعية','توقيع + ليل �
     <div class="panel row" style="justify-content:space-between"><b>عدد المافيا</b><span>${stp('m',cfg.m)}</span></div>
     <div class="panel row" style="justify-content:space-between"><b>💉 دكتور</b><button class="btn sm ${cfg.doc?'':'alt'}" id="d">${cfg.doc?'موجود':'مش موجود'}</button></div>
     <div class="panel row" style="justify-content:space-between"><b>🔎 محقق</b><button class="btn sm ${cfg.det?'':'alt'}" id="t">${cfg.det?'موجود':'مش موجود'}</button></div>
-    <p class="muted" style="text-align:center">الباقي مواطنين 🙂. الموبايل هو الراوي: بيقولك مين يصحى وبيعدّ الأصوات.</p><button class="btn" id="go">وزّع الأدوار 🎭</button>`;
+    <p class="muted" style="text-align:center">الباقي مواطنين 🙂. الموبايل هو الراوي: بيقولك مين يصحى وبيعدّ الأصوات.</p><button class="btn" id="go">وزّع الأدوار</button>`;
     wireStp(el,cfg,{m:[1,maxM]},setup);$('#d').onclick=()=>{cfg.doc^=1;setup()};$('#t').onclick=()=>{cfg.det^=1;setup()};$('#go').onclick=start};
   const RN={M:'🔪 مافيا',D:'💉 دكتور',T:'🔎 محقق',C:'🙂 مواطن'};
   const DS={M:'اقتل واحد كل ليلة من غير ما حد يكشفك',D:'كل ليلة اختار واحد تنقذه من القتل',T:'كل ليلة اختار واحد وهتعرف هو مافيا ولا لأ',C:'اكتشف المافيا وصوّت عليهم في النهار'};
   let roles,alive,round;
   const start=()=>{const base=[...Array(cfg.m).fill('M')];if(cfg.doc)base.push('D');if(cfg.det)base.push('T');while(base.length<n)base.push('C');roles=shuffle(base);alive=Array(n).fill(true);round=1;let i=0;
-    const rev=()=>{if(i>=n){el.innerHTML=`<div class="panel"><div class="huge">✅</div><div class="big">كله عرف دوره</div><p class="muted">الكل يقعد وييجي الليل. الراوي هو الموبايل.</p></div><button class="btn" id="n">ابدأ الليلة الأولى 🌙</button>`;$('#n').onclick=night;return}
+    const rev=()=>{if(i>=n){el.innerHTML=`<div class="panel"><div class="huge">✅</div><div class="big">كله عرف دوره</div><p class="muted">الكل يقعد وييجي الليل. الراوي هو الموبايل.</p></div><button class="btn" id="n">ابدأ الليلة الأولى</button>`;$('#n').onclick=night;return}
       const r=roles[i],mates=r==='M'?ps.filter((p,k)=>roles[k]==='M'&&k!==i):[];
       revealFor(el,ps[i],`<div class="muted">أنت</div><div class="huge" style="font-size:46px">${RN[r]}</div><div class="muted">${DS[r]}</div>${mates.length?`<div class="muted">زمايلك: <b class="gold">${mates.map(esc).join('، ')}</b></div>`:''}`,()=>{i++;rev()})};rev()};
   const al=()=>ps.map((_,k)=>k).filter(k=>alive[k]);
@@ -94,7 +94,7 @@ add('mafia','مافيا','🔪','ألعاب جماعية','توقيع + ليل �
   const end=w=>{el.innerHTML=`<div class="panel pop"><div class="huge">${w==='C'?'🎉':'😈'}</div><div class="big">${w==='C'?'المواطنين كسبوا!':'المافيا كسبوا!'}</div></div><div class="panel">${ps.map((p,k)=>`<div class="row" style="justify-content:space-between;margin:5px 0;${alive[k]?'':'opacity:.5'}"><span>${esc(p)}</span><b>${RN[roles[k]]}</b></div>`).join('')}</div><button class="btn" id="a">لعبة جديدة</button>`;$('#a').onclick=()=>openGame('mafia');beep(w==='C'?900:250,.4)};
   const hdr=()=>`<div style="text-align:center">${chips(ps,alive.map(a=>!a))}</div>`;
   const night=()=>{let kill=-1,save=-1;
-    el.innerHTML=hdr()+`<div class="panel"><div class="huge">🌙</div><div class="big">الليلة ${round}</div><div class="muted">الراوي: "الكل يغمض عينيه ويبعد عن الموبايل"</div></div><button class="btn" id="g">المافيا تصحى 🔪</button>`;
+    el.innerHTML=hdr()+`<div class="panel"><div class="huge">🌙</div><div class="big">الليلة ${round}</div><div class="muted">الراوي: "الكل يغمض عينيه ويبعد عن الموبايل"</div></div><button class="btn" id="g">المافيا تصحى</button>`;
     $('#g').onclick=()=>pickList(el,'🔪 المافيا: اختاروا الضحية','باقي اللاعبين عيونهم مقفولة',al().filter(k=>roles[k]!=='M').map(k=>({i:k,t:ps[k]})),k=>{kill=k;doctor()});
     const doctor=()=>{if(!(cfg.doc&&al().some(k=>roles[k]==='D')))return detective();
       el.innerHTML=`<div class="panel"><div class="huge">💉</div><div class="muted">الراوي: "المافيا تنام. الدكتور يصحى"</div></div><button class="btn" id="g">الدكتور صحي</button>`;
@@ -107,7 +107,7 @@ add('mafia','مافيا','🔪','ألعاب جماعية','توقيع + ليل �
       el.innerHTML=hdr()+`<div class="panel pop"><div class="huge">☀️</div><div class="big">صباح الخير، الكل يفتح عينيه</div>${died>=0?`<div class="big bad" style="margin-top:10px">💀 ${esc(ps[died])} اتقتل الليلة</div><div class="muted">وكان ${RN[roles[died]]}</div>`:`<div class="big good" style="margin-top:10px">محدش مات الليلة 😮</div>`}</div><button class="btn" id="n">كمّل</button>`;
       $('#n').onclick=()=>{const w=win();if(w)return end(w);discuss()}};
   };
-  const discuss=()=>{el.innerHTML=hdr()+`<div class="panel"><div class="big">💬 وقت النقاش</div><div class="huge" id="t">2:00</div><div class="muted">اتناقشوا مين المافيا</div></div><button class="btn" id="v">بدء التصويت 🗳️</button>`;
+  const discuss=()=>{el.innerHTML=hdr()+`<div class="panel"><div class="big">💬 وقت النقاش</div><div class="huge" id="t">2:00</div><div class="muted">اتناقشوا مين المافيا</div></div><button class="btn" id="v">بدء التصويت</button>`;
     countdown(120,t=>{const e=$('#t');if(e)e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},()=>beep(300,.5));$('#v').onclick=voting};
   const voting=()=>{const a=al(),votes=Array(n).fill(0);let v=0;
     const step=()=>{if(v>=a.length)return tally();const me=a[v];

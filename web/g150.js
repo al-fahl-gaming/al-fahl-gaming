@@ -9,7 +9,7 @@ add('proverbs','كمّل المثل','📜','ألعاب معلومات','كمّ�
       $('#vq').textContent=q+1;$('#vm').textContent='';$$('.vo').forEach(b=>b.onclick=()=>pick(b.dataset.v))};
     const pick=v=>{if(over||cur.lock)return;cur.lock=true;const ok=v===cur.ans;if(ok)sc++;else lives--;beep(ok?800:200,.08);$('#vs').textContent=sc;$('#vl').textContent=lives;
       $('#vm').innerHTML=ok?`<b class="good">صح ✔</b> · ${cur.full}`:`<b class="bad">غلط</b> · ${cur.full}`;q++;if(lives<=0||q>=TOT)later(1800,end);else later(1800,next)};
-    const end=()=>{over=true;if(sc>best)store.set('pvbest',sc);el.insertAdjacentHTML('beforeend',`<div class="panel pop"><div class="big good">نتيجتك ${sc} من ${TOT}${sc>best?' 🏆 رقم قياسي':''}</div></div><button class="btn" id="vw">العب تاني</button><button class="btn alt" id="vs2">📤 شارك نتيجتك</button>`);$('#vw').onclick=start;$('#vs2').onclick=()=>shareResult('proverbs','📜 كمّل المثل: '+sc+' من '+TOT)};
+    const end=()=>{over=true;if(sc>best)store.set('pvbest',sc);el.insertAdjacentHTML('beforeend',`<div class="panel pop"><div class="big good">نتيجتك ${sc} من ${TOT}${sc>best?' 🏆 رقم قياسي':''}</div></div><button class="btn" id="vw">العب تاني</button><button class="btn alt" id="vs2">شارك نتيجتك</button>`);$('#vw').onclick=start;$('#vs2').onclick=()=>shareResult('proverbs','📜 كمّل المثل: '+sc+' من '+TOT)};
     window.__pv=()=>({cur:()=>cur,pick,sc:()=>sc,Q});next()};
   start();
 });

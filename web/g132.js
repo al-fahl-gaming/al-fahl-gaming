@@ -24,9 +24,9 @@ add('mostlikely','مين فينا أكتر واحد؟','👉','ألعاب جما
         <div class="panel" style="text-align:center;padding:8px 10px"><div class="muted" style="font-size:12px;margin-bottom:6px">مدة العد</div><div class="row" style="gap:6px">${CDS.map(v=>`<button class="btn${v===cdPref()?'':' alt'}" data-cd="${v}" style="flex:1;font-size:14px;padding:8px 0">${v} ثواني</button>`).join('')}</div></div>
         <div class="panel" style="text-align:center">عدّوا للمدة اللي فوق وكلكم شاوروا على الشخص في نفس اللحظة 👉</div>
         <div class="row" dir="ltr" style="gap:8px"><button class="btn alt" id="mp" style="flex:1">← اللي قبله</button><button class="btn" id="mn" style="flex:1">اللي بعده →</button></div>
-        <button class="btn alt" id="msh" style="margin-top:8px">شارك السؤال 📤</button>
+        <button class="btn alt" id="msh" style="margin-top:8px">شارك السؤال</button>
         <button class="btn alt" id="mx" style="margin-top:8px">سؤال عشوائي</button>
-        <button class="btn" id="mr" style="margin-top:8px">لفة جديدة 🔀</button>`;
+        <button class="btn" id="mr" style="margin-top:8px">لفة جديدة</button>`;
       $('#mp').onclick=()=>{if(i>0)go(i-1)};
       $('#mn').onclick=()=>{if(i<deck.length-1){beep(500,.03);go(i+1)}};
       const mx=$('#mx');if(mx)mx.onclick=()=>{beep(520,.04);go(Math.floor(Math.random()*deck.length))};

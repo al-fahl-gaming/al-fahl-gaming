@@ -575,3 +575,453 @@ add('grpstory','قصة مشتركة','', 'ألعاب جماعية','الجملة
   window.__gstory=()=>({si,pi,lines:lines.map(l=>({i:l.i,t:l.t})),sc:sc.slice(),ps:ps.slice(),go,el});
   go();
 }));
+
+/* ---------- ٢٤) اسم حيوان جماد ---------- */
+const GRP_LET='أبتجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+add('grpnhj','اسم حيوان جماد','', 'ألعاب جماعية','حرف و٣٠ ثانية — كل واحد يكتب اسم وحيوان وحاجة، واللي يكمّل التلاتة بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const letters=shuffle(GRP_LET.slice()).slice(0,3);
+  let li=0,pi=0,stop=null,got={};
+  const go=()=>{
+    if(li>=letters.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الحروف');return}
+    if(pi>=ps.length){
+      const winners=ps.filter((_,i)=>got[i]===3);
+      ps.forEach((_,i)=>{if(got[i]===3)sc[i]++});
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">حرف «${esc(letters[li])}»</div><div class="big gold">${winners.length?winners.map(p=>esc(p)).join(' و '):'محدش كمّل التلاتة'}</div></div><div class="row"><button class="btn" id="nhnext" style="flex:1">الحرف اللي بعده</button></div>`;
+      $('#nhnext').onclick=()=>{li++;pi=0;got={};go()};
+      return;
+    }
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">حرف «${esc(letters[li])}» — دور <b>${esc(ps[pi])}</b></div><div class="huge" id="nhleft">30</div><div class="muted">ثانية</div></div><div class="panel"><input class="search" id="nha" placeholder="اسم" style="margin:4px 0"><input class="search" id="nhb" placeholder="حيوان" style="margin:4px 0"><input class="search" id="nhc" placeholder="جماد" style="margin:4px 0"></div><div class="row"><button class="btn" id="nhok" style="flex:1">خلصت</button></div>`;
+    const done=()=>{
+      const L=letters[li];
+      const ok=v=>!!v&&v.charAt(0)===L;
+      let n=0;
+      if(ok($('#nha').value.trim()))n++;
+      if(ok($('#nhb').value.trim()))n++;
+      if(ok($('#nhc').value.trim()))n++;
+      got[pi]=n;pi++;go();
+    };
+    stop=countdown(30,t=>{const a=$('#nhleft');if(a)a.textContent=String(t)},()=>{stop=null;done()});
+    $('#nhok').onclick=()=>{if(stop){stop();stop=null}done()};
+  };
+  window.__gnhj=()=>({li,pi,letters:letters.slice(),got:got,sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٢٥) خمسة على الطاير ---------- */
+const GRP_FIVE=['٥ حاجات في المطبخ','٥ ماركات عربيات','٥ أسماء بلاد','٥ حاجات لونها أزرق','٥ لاعبين كورة','٥ أكلات مصرية'];
+add('grpfive','خمسة على الطاير','', 'ألعاب جماعية','فئة و٣٠ ثانية — لازم تقول ٥ حاجات منها، واللي يخلص بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const cats=shuffle(GRP_FIVE.slice()).slice(0,4);
+  let ci=0,pi=0,stop=null;
+  const ask=()=>{
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(cats[ci])}</div><div class="big">${esc(ps[pi])} قال الخمسة؟</div></div><div class="row"><button class="btn" id="fyes" style="flex:1">قالهم كلهم</button><button class="btn alt" id="fno" style="flex:1">لأ</button></div>`;
+    $('#fyes').onclick=()=>{sc[pi]++;pi++;go()};
+    $('#fno').onclick=()=>{pi++;go()};
+  };
+  const go=()=>{
+    if(ci>=cats.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الفئات');return}
+    if(pi>=ps.length){ci++;pi=0;go();return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الفئة ${arNum(ci+1)} من ${arNum(cats.length)}</div><div class="big gold" style="line-height:1.6">${esc(cats[ci])}</div><div class="muted">دور <b>${esc(ps[pi])}</b></div><div class="huge" id="fleft">30</div></div><div class="row"><button class="btn" id="fgo" style="flex:1">ابدأ</button></div>`;
+    $('#fgo').onclick=()=>{
+      stop=countdown(30,t=>{const a=$('#fleft');if(a)a.textContent=String(t)},()=>{stop=null;ask()});
+      $('#fgo').textContent='خلصت';
+      $('#fgo').onclick=()=>{if(stop){stop();stop=null}ask()};
+    };
+  };
+  window.__gfive=()=>({ci,pi,cats:cats.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٢٦) بدون حرف ---------- */
+const GRP_NO=['حرف السين','حرف الألف','حرف الميم','حرف الباء','حرف النون'];
+add('grpnoletters','بدون حرف','', 'ألعاب جماعية','ممنوع تنطق حرف معيّن وانت بتتكلم — اللي يمسك نفسه بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const bans=shuffle(GRP_NO.slice()).slice(0,3);
+  let bi=0;
+  const go=()=>{
+    if(bi>=bans.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الجولات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الجولة ${arNum(bi+1)} من ${arNum(bans.length)}</div><div class="big gold">اتكلموا ${esc(bans[bi])} ممنوع</div><div class="muted" style="margin-top:6px">كل واحد يقول جملتين ورا بعض</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)} مسك نفسه</button>`).join('')}<button class="opt" data-i="-1">محدش مسك نفسه</button></div>`;
+    $$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)sc[i]++;bi++;go()});
+  };
+  window.__gnoletters=()=>({bi,bans:bans.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٢٧) أسرع إجابة ---------- */
+const GRP_Q=['اكتب أطول كلمة في الدنيا','قول ٣ أسماء بحرف الميم','اذكر عاصمة أوروبية','قول رقم بين ١ و١٠٠ من غير ما تفكر','اذكر ٣ أكلات فيها جبنة'];
+add('grpquick','أسرع إجابة','', 'ألعاب جماعية','سؤال يتقال بصوت عالي، وأول واحد يجاوب صح بتعلّم عليه — بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const qs=shuffle(GRP_Q.slice()).slice(0,4);
+  let qi=0;
+  const go=()=>{
+    if(qi>=qs.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الأسئلة');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">سؤال ${arNum(qi+1)} من ${arNum(qs.length)}</div><div class="big gold" style="line-height:1.6">${esc(qs[qi])}</div><div class="muted">مين جاوب الأول؟</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)}</button>`).join('')}</div>`;
+    $$('.opt',el).forEach(b=>b.onclick=()=>{sc[+b.dataset.i]++;qi++;go()});
+  };
+  window.__gquick=()=>({qi,qs:qs.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٢٨) تخمين المزاج ---------- */
+const GRP_MOOD=['زعلان من غير ما تتكلم','فرحان جدًا','خايف','متفاجئ','مبسوط ومكسوف','تعبان وبيتظاهر'];
+add('grpmood','تخمين المزاج','', 'ألعاب جماعية','واحد يمثّل المزاج من غير كلام والباقي يخمّنوا — اللي يعرف بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const moods=shuffle(GRP_MOOD.slice()).slice(0,4);
+  let mi=0,actor=0;
+  const go=()=>{
+    if(mi>=moods.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الأمزجة');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">المزاج ${arNum(mi+1)} من ${arNum(moods.length)}</div><div class="big gold">${esc(moods[mi])}</div><div class="muted" style="margin-top:6px">اللي بيمثّل: <b>${esc(ps[actor])}</b></div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)} عرف المزاج</button>`).join('')}<button class="opt" data-i="-1">محدش عرف</button></div>`;
+    $$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)sc[i]++;mi++;actor=(actor+1)%ps.length;go()});
+  };
+  window.__gmood=()=>({mi,actor,moods:moods.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٢٩) مناظرة ---------- */
+const GRP_DEBATE=['القطط أحسن من الكلاب','الصيف أحسن من الشتا','الأكل في البيت أحسن من المطعم','المذاكرة بالليل أحسن من الصبح','السفر بالطيارة أحسن من القطر'];
+add('grpdebate','مناظرة','', 'ألعاب جماعية','موضوع وفريقين — كل واحد يدافع عن رأيه ٣٠ ثانية، وفي الآخر تصوّتوا مين كان أقنع',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const topics=shuffle(GRP_DEBATE.slice()).slice(0,3);
+  let ti=0,side=0,stop=null;
+  const go=()=>{
+    if(ti>=topics.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت المناظرات');return}
+    if(side>=2){
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(topics[ti])}</div><div class="big">مين كان أقنع؟</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)}</button>`).join('')}</div>`;
+      $$('.opt',el).forEach(b=>b.onclick=()=>{sc[+b.dataset.i]++;ti++;side=0;go()});
+      return;
+    }
+    const withSide=side===0?'مع':'ضد';
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الموضوع ${arNum(ti+1)} من ${arNum(topics.length)}</div><div class="big gold" style="line-height:1.6">${esc(topics[ti])}</div><div class="muted" style="margin-top:6px">دور <b>${esc(ps[ti%ps.length])}</b> — اتكلم <b>${withSide}</b> الموضوع</div><div class="huge" id="dbleft">30</div></div><div class="row"><button class="btn" id="dbgo" style="flex:1">ابدأ الكلام</button></div>`;
+    $('#dbgo').onclick=()=>{
+      stop=countdown(30,t=>{const a=$('#dbleft');if(a)a.textContent=String(t)},()=>{stop=null;next()});
+      $('#dbgo').textContent='خلصت';
+      $('#dbgo').onclick=()=>{if(stop){stop();stop=null}next()};
+    };
+    const next=()=>{side++;go()};
+  };
+  window.__gdebate=()=>({ti,side,topics:topics.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٠) الخبير ---------- */
+const GRP_EXP=['الفيمتو','الكرسي الكهربائي','الشبشب','الميكروويف','الليمون','المروحة'];
+add('grpexpert','الخبير','', 'ألعاب جماعية','واحد يمثّل إنه خبير في حاجة غريبة والباقي يسألوه — وبعدين تصوّتوا مين كان مقنع',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const topics=shuffle(GRP_EXP.slice()).slice(0,3);
+  let ti=0,expert=0,stop=null;
+  const go=()=>{
+    if(ti>=topics.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الجلسات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الجلسة ${arNum(ti+1)} من ${arNum(topics.length)}</div><div class="big gold">الخبير في: ${esc(topics[ti])}</div><div class="muted" style="margin-top:6px">الخبير: <b>${esc(ps[expert])}</b> — والباقي يسألوا</div><div class="huge" id="exleft">45</div><div class="muted">ثانية</div></div><div class="row"><button class="btn" id="exgo" style="flex:1">ابدأ الأسئلة</button></div>`;
+    $('#exgo').onclick=()=>{
+      stop=countdown(45,t=>{const a=$('#exleft');if(a)a.textContent=String(t)},()=>{stop=null;vote()});
+      $('#exgo').textContent='خلصت';
+      $('#exgo').onclick=()=>{if(stop){stop();stop=null}vote()};
+    };
+    const vote=()=>{
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(topics[ti])}</div><div class="big">مين كان مقنع؟</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)}</button>`).join('')}</div>`;
+      $$('.opt',el).forEach(b=>b.onclick=()=>{sc[+b.dataset.i]++;ti++;expert=(expert+1)%ps.length;go()});
+    };
+  };
+  window.__gexpert=()=>({ti,expert,topics:topics.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣١) قافية ---------- */
+const GRP_RHYME=['باب','شمس','مفتاح','كتاب','قمر','حبل'];
+add('grprhyme','قافية','', 'ألعاب جماعية','كلمة، وكل واحد بالدور يقول كلمة على نفس القافية — اللي يتلخبط يخرج',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const seeds=shuffle(GRP_RHYME.slice()).slice(0,2);
+  let si=0,turn=0,said=[],alive=ps.map(()=>true);
+  const go=()=>{
+    const living=alive.map((a,i)=>a?i:-1).filter(i=>i>=0);
+    if(si>=seeds.length||living.length<=1){
+      if(si<seeds.length&&living.length===1)sc[living[0]]+=2;
+      el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت القوافي');return;
+    }
+    if(!alive[turn]){turn=(turn+1)%ps.length;return go()}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">قافية «${esc(seeds[si])}» — الكلمة ${arNum(said.length+1)}</div><div class="muted" style="margin-top:6px">دور <b>${esc(ps[turn])}</b></div></div><div class="panel"><input class="search" id="rhin" placeholder="اكتب كلمة على نفس القافية" style="margin:6px 0"></div><div class="row"><button class="btn" id="rhok" style="flex:1">قولها</button><button class="btn alt" id="rhno" style="flex:1">مش لاقي</button></div><div class="panel" style="text-align:center;min-height:18px" id="rhmsg"></div>`;
+    $('#rhok').onclick=()=>{
+      const v=$('#rhin').value.trim();
+      if(v.length<2){$('#rhmsg').textContent='اكتب كلمة';return}
+      if(said.some(w=>w===v)){$('#rhmsg').textContent='الكلمة دي اتقالت';return}
+      said.push(v);turn=(turn+1)%ps.length;go();
+    };
+    $('#rhno').onclick=()=>{alive[turn]=false;turn=(turn+1)%ps.length;go()};
+  };
+  window.__grhyme=()=>({si,turn,said:said.slice(),alive:alive.slice(),seeds:seeds.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٢) ٥ ثواني ---------- */
+const GRP_FAST=['٣ حاجات في التلاجة','٣ أسماء بنات','٣ ماركات موبايل','٣ حاجات بتلبسها في الشتا','٣ أكلات فيها شوكولاتة'];
+add('grp5sec','٥ ثواني','', 'ألعاب جماعية','فئة و٥ ثواني بس — لازم تقول ٣ حاجات، واللي يخلص في الوقت بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const cats=shuffle(GRP_FAST.slice()).slice(0,4);
+  let ci=0,pi=0,stop=null;
+  const go=()=>{
+    if(ci>=cats.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الفئات');return}
+    if(pi>=ps.length){ci++;pi=0;go();return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(cats[ci])}</div><div class="muted" style="margin-top:4px">دور <b>${esc(ps[pi])}</b></div><div class="huge gold" id="fs5">5</div></div><div class="row"><button class="btn" id="fsgo" style="flex:1">ابدأ</button></div>`;
+    $('#fsgo').onclick=()=>{
+      stop=countdown(5,t=>{const a=$('#fs5');if(a)a.textContent=String(t)},()=>{stop=null;ask()});
+      $('#fsgo').textContent='ابدأ';
+      $('#fsgo').onclick=()=>{if(stop){stop();stop=null}ask()};
+    };
+    const ask=()=>{
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(cats[ci])}</div><div class="big">${esc(ps[pi])} قال التلاتة؟</div></div><div class="row"><button class="btn" id="fsy" style="flex:1">قالهم</button><button class="btn alt" id="fsn" style="flex:1">لأ</button></div>`;
+      $('#fsy').onclick=()=>{sc[pi]++;pi++;go()};
+      $('#fsn').onclick=()=>{pi++;go()};
+    };
+  };
+  window.__g5sec=()=>({ci,pi,cats:cats.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٣) اللي بعده ---------- */
+const GRP_LINK=['بحر','مدرسة','عربية','مطبخ','مصر'];
+add('grpline','اللي بعده','', 'ألعاب جماعية','كل واحد يقول كلمة ليها علاقة باللي قبلها — اللي يقطع السلسلة يخرج',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const seeds=shuffle(GRP_LINK.slice()).slice(0,2);
+  let si=0,turn=0,chain=[],alive=ps.map(()=>true);
+  const go=()=>{
+    const living=alive.map((a,i)=>a?i:-1).filter(i=>i>=0);
+    if(si>=seeds.length||living.length<=1){
+      if(si<seeds.length&&living.length===1)sc[living[0]]+=2;
+      el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت السلاسل');return;
+    }
+    if(!alive[turn]){turn=(turn+1)%ps.length;return go()}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">آخر كلمة</div><div class="big gold">${esc(chain[chain.length-1])}</div><div class="muted" style="margin-top:6px">دور <b>${esc(ps[turn])}</b> — كلمة ليها علاقة</div></div><div class="panel"><input class="search" id="lnin" placeholder="اكتب كلمتك" style="margin:6px 0"></div><div class="row"><button class="btn" id="lnok" style="flex:1">قولها</button><button class="btn alt" id="lnno" style="flex:1">مش لاقي</button></div><div class="panel" style="text-align:center;min-height:18px" id="lnmsg"></div>`;
+    $('#lnok').onclick=()=>{
+      const v=$('#lnin').value.trim();
+      if(v.length<2){$('#lnmsg').textContent='اكتب كلمة';return}
+      chain.push(v);turn=(turn+1)%ps.length;go();
+    };
+    $('#lnno').onclick=()=>{alive[turn]=false;turn=(turn+1)%ps.length;go()};
+  };
+  const start=()=>{chain=[pick(GRP_LINK)];turn=0;alive=ps.map(()=>true);go()};
+  window.__gline=()=>({si,turn,chain:chain.slice(),alive:alive.slice(),sc:sc.slice(),ps:ps.slice(),go,start,el});
+  start();
+}));
+
+/* ---------- ٣٤) من غير ما تشوف ---------- */
+const GRP_BLIND=['كرة القدم','الشمس','العربية','الأكل','المدرسة','البحر'];
+add('grpblind','من غير ما تشوف','', 'ألعاب جماعية','واحد بيسيب الموبايل والباقي بيوصفوله حاجة — وهو لازم يعرفها من غير ما يشوفها',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const words=shuffle(GRP_BLIND.slice()).slice(0,4);
+  let wi=0,blind=0;
+  const go=()=>{
+    if(wi>=words.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الكلمات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الكلمة ${arNum(wi+1)} من ${arNum(words.length)}</div><div class="big gold">${esc(words[wi])}</div><div class="muted" style="margin-top:8px">اللي بيخمّن: <b>${esc(ps[blind])}</b> — ميشوفش الشاشة</div><div class="muted">الباقي يوصفوله من غير ما يقولوا الكلمة</div></div><div class="row"><button class="btn" id="blok" style="flex:1">عرفها</button><button class="btn alt" id="blno" style="flex:1">معرفهاش</button></div>`;
+    $('#blok').onclick=()=>{sc[blind]++;wi++;blind=(blind+1)%ps.length;go()};
+    $('#blno').onclick=()=>{wi++;blind=(blind+1)%ps.length;go()};
+  };
+  window.__gblind=()=>({wi,blind,words:words.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٥) مزاد ---------- */
+const GRP_BID=['أطول نهر في العالم','عاصمة اليابان','أسرع حيوان في البر','عدد ألوان قوس قزح','أكبر مدينة في مصر'];
+add('grpauction','مزاد','', 'ألعاب جماعية','سؤال ومزاد: كل واحد يزايد بنقطة أو اتنين أو تلاتة — اللي يكسب المزاد يجاوب، صح بياخد زي ما زايد وغلط بيخصم',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const qs=shuffle(GRP_BID.slice()).slice(0,4);
+  let qi=0,high=0,bidder=-1,turn=0;
+  const go=()=>{
+    if(qi>=qs.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلص المزاد');return}
+    if(bidder>=0){
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(qs[qi])}</div><div class="big gold">${esc(ps[bidder])} زايد ${arNum(high)}</div><div class="muted">جاوب صح؟</div></div><div class="row"><button class="btn" id="auy" style="flex:1">صح</button><button class="btn alt" id="aun" style="flex:1">غلط</button></div>`;
+      $('#auy').onclick=()=>{sc[bidder]+=high;qi++;high=0;bidder=-1;turn=0;go()};
+      $('#aun').onclick=()=>{sc[bidder]=Math.max(0,sc[bidder]-high);qi++;high=0;bidder=-1;turn=0;go()};
+      return;
+    }
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">سؤال ${arNum(qi+1)} من ${arNum(qs.length)}</div><div class="big gold" style="line-height:1.6">${esc(qs[qi])}</div><div class="muted" style="margin-top:6px">أعلى مزايدة: ${high?arNum(high):'—'}</div><div class="muted">دور <b>${esc(ps[turn])}</b> — زايد أو عدّي</div></div><div class="row" style="gap:6px"><button class="btn" data-b="1" style="flex:1">١</button><button class="btn" data-b="2" style="flex:1">٢</button><button class="btn" data-b="3" style="flex:1">٣</button><button class="btn alt" id="aupass" style="flex:1">عدّي</button></div>`;
+    $$('button[data-b]',el).forEach(b=>b.onclick=()=>{const v=+b.dataset.b;if(v>high){high=v;bidder=turn}turn=(turn+1)%ps.length;if(turn===0&&bidder>=0){go();return}go()});
+    $('#aupass').onclick=()=>{turn=(turn+1)%ps.length;if(turn===0){go();return}go()};
+  };
+  window.__gauction=()=>({qi,high,bidder,turn,qs:qs.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٦) استطلاع ---------- */
+const GRP_SURVEY=[['إيه أكتر حاجة بتعملها في الموبايل؟',['سوشيال','ألعاب','يوتيوب']],['إيه أحلى فاكهة؟',['مانجا','فراولة','موز']],['إيه أحلى وقت للسفر؟',['الصيف','الشتا','الربيع']]];
+add('grpsurvey','استطلاع','', 'ألعاب جماعية','سؤال و٣ إجابات — كل واحد يصوّت، واللي مع الأغلبية بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const qs=shuffle(GRP_SURVEY.slice()).slice(0,3);
+  let qi=0,votes=[];
+  const go=()=>{
+    if(qi>=qs.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلص الاستطلاع');return}
+    if(votes.length>=ps.length){
+      const cnt=[0,0,0];votes.forEach(v=>cnt[v]++);
+      const mx=Math.max.apply(null,cnt);
+      votes.forEach((v,who)=>{if(cnt[v]===mx)sc[who]++});
+      const win=qs[qi][1].filter((_,i)=>cnt[i]===mx).map(w=>esc(w)).join(' و ');
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(qs[qi][0])}</div><div class="big gold">${win}</div><div class="muted">${qs[qi][1].map((w,i)=>esc(w)+' '+arNum(cnt[i])).join(' · ')}</div></div><div class="row"><button class="btn" id="svnext" style="flex:1">السؤال اللي بعده</button></div>`;
+      $('#svnext').onclick=()=>{qi++;votes=[];go()};
+      return;
+    }
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(qs[qi][0])}</div><div class="muted">تصويت ${arNum(votes.length)} من ${arNum(ps.length)}</div></div><div class="opts">${qs[qi][1].map((w,i)=>`<button class="opt" data-v="${i}">${esc(w)}</button>`).join('')}</div>`;
+    $$('.opt',el).forEach(b=>b.onclick=()=>{votes.push(+b.dataset.v);go()});
+  };
+  window.__gsurvey=()=>({qi,votes:votes.slice(),qs:qs.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٧) دقيقة واحدة ---------- */
+const GRP_MIN=['حاجات في البيت','أسماء أولاد','حاجات بتاكلها','ماركات عربيات','حاجات بتلبسها'];
+add('grpminute','دقيقة واحدة','', 'ألعاب جماعية','فئة و٦٠ ثانية — كل حاجة تقولوها دوسوا «حاجة» لحد ما الوقت يخلص، والهدف ١٠',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const cats=shuffle(GRP_MIN.slice()).slice(0,3);
+  let ci=0,got=0,stop=null;
+  const go=()=>{
+    if(ci>=cats.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الفئات');return}
+    got=0;
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(cats[ci])}</div><div class="huge gold" id="mnleft">60</div><div class="big" id="mncnt">0</div><div class="muted">حاجة</div></div><div class="row"><button class="btn" id="mnstart" style="flex:1">ابدأ الدقيقة</button></div>`;
+    $('#mnstart').onclick=()=>{
+      stop=countdown(60,t=>{const a=$('#mnleft');if(a)a.textContent=String(t)},()=>{stop=null;done()});
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(cats[ci])}</div><div class="huge gold" id="mnleft">60</div><div class="big" id="mncnt">0</div></div><div class="row"><button class="btn" id="mnhit" style="flex:1;font-size:22px;padding:26px">حاجة</button><button class="btn alt" id="mnend" style="flex:1">خلصت</button></div>`;
+      $('#mnhit').onclick=()=>{got++;const a=$('#mncnt');if(a)a.textContent=String(got)};
+      $('#mnend').onclick=()=>{if(stop){stop();stop=null}done()};
+    };
+    const done=()=>{
+      const win=got>=10;
+      if(win)ps.forEach((_,i)=>sc[i]++);
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(cats[ci])}</div><div class="big gold">${arNum(got)} حاجة</div><div class="muted">${win?'الهدف اتحقق — الكل بياخد نقطة':'الهدف كان ١٠'}</div></div><div class="row"><button class="btn" id="mnnext" style="flex:1">الفئة اللي بعدها</button></div>`;
+      $('#mnnext').onclick=()=>{ci++;go()};
+    };
+  };
+  window.__gminute=()=>({ci,got,cats:cats.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٨) تهجئة معكوسة ---------- */
+const GRP_SPELL=['مدرسة','تليفون','كرسي','شباك','مفتاح','برتقان'];
+add('grpspell','تهجئة معكوسة','', 'ألعاب جماعية','كلمة تظهر، وكل واحد لازم يقولها بالعكس — واللي يعرف بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const words=shuffle(GRP_SPELL.slice()).slice(0,4);
+  let wi=0;
+  const go=()=>{
+    if(wi>=words.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الكلمات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الكلمة ${arNum(wi+1)} من ${arNum(words.length)}</div><div class="big gold">${esc(words[wi])}</div><div class="muted" style="margin-top:6px">قولها بالعكس</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)} قالها صح</button>`).join('')}<button class="opt" data-i="-1">محدش عرف</button></div>`;
+    $$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)sc[i]++;wi++;go()});
+  };
+  window.__gspell=()=>({wi,words:words.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٣٩) كمّل المثل ---------- */
+const GRP_PROV=[['اللي على راسه بطحا','يحسس عليها'],['القرد في عين أمه','غزال'],['اللي فات','مات'],['القرش الأبيض','لليوم الأسود'],['باب النجار','مخلع'],['الطيور على أشكالها','بتقع']];
+add('grpcomplete','كمّل المثل','', 'ألعاب جماعية','نص المثل بيظهر، وكل واحد يكمّله بصوته — وبعدين تشوفوا الإجابة وتعلّموا مين عرفها',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const items=shuffle(GRP_PROV.slice()).slice(0,4);
+  let pi=0;
+  const go=()=>{
+    if(pi>=items.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الأمثال');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">المثل ${arNum(pi+1)} من ${arNum(items.length)}</div><div class="big gold" style="line-height:1.6">${esc(items[pi][0])} …</div><div class="muted" style="margin-top:6px">قولوا التكملة بصوت عالي</div></div><div class="row"><button class="btn" id="pvshow" style="flex:1">وريني التكملة</button></div>`;
+    $('#pvshow').onclick=()=>{
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(items[pi][0])}</div><div class="big gold">${esc(items[pi][1])}</div><div class="muted">مين عرفها؟</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)}</button>`).join('')}<button class="opt" data-i="-1">محدش</button></div>`;
+      $$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)sc[i]++;pi++;go()});
+    };
+  };
+  window.__gcomplete=()=>({pi,items:items.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٤٠) بدّل حرف ---------- */
+const GRP_SW=[['بيت','سيت'],['قمر','عمر'],['كتاب','شباب'],['مال','حال'],['نور','بور']];
+add('grpswitch','بدّل حرف','', 'ألعاب جماعية','كلمة ظاهرة، وكل واحد يغيّر حرف واحد بس ويطلع كلمة جديدة — اللي يقف يخرج',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const seeds=shuffle(['بيت','قمر','كتاب','نور','مال']).slice(0,2);
+  let si=0,turn=0,cur='',alive=ps.map(()=>true),used=[];
+  const diffOne=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d===1};
+  const start=()=>{cur=pick(seeds);turn=0;alive=ps.map(()=>true);used=[cur];go()};
+  const go=()=>{
+    const living=alive.map((a,i)=>a?i:-1).filter(i=>i>=0);
+    if(si>=seeds.length||living.length<=1){
+      if(si<seeds.length&&living.length===1)sc[living[0]]+=2;
+      el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الجولات');return;
+    }
+    if(!alive[turn]){turn=(turn+1)%ps.length;return go()}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الكلمة</div><div class="big gold">${esc(cur)}</div><div class="muted" style="margin-top:6px">دور <b>${esc(ps[turn])}</b> — غيّر حرف واحد</div></div><div class="panel"><input class="search" id="swin" placeholder="الكلمة الجديدة" style="margin:6px 0"></div><div class="row"><button class="btn" id="swok" style="flex:1">تمام</button><button class="btn alt" id="swno" style="flex:1">مش لاقي</button></div><div class="panel" style="text-align:center;min-height:18px" id="swmsg"></div>`;
+    $('#swok').onclick=()=>{
+      const v=$('#swin').value.trim();
+      if(v.length<2){$('#swmsg').textContent='اكتب كلمة';return}
+      if(!diffOne(cur,v)){$('#swmsg').textContent='لازم تغيّر حرف واحد بس وبنفس عدد الحروف';return}
+      if(used.indexOf(v)>=0){$('#swmsg').textContent='الكلمة دي اتقالت';return}
+      used.push(v);cur=v;turn=(turn+1)%ps.length;go();
+    };
+    $('#swno').onclick=()=>{alive[turn]=false;turn=(turn+1)%ps.length;go()};
+  };
+  window.__gswitch=()=>({si,turn,cur,used:used.slice(),alive:alive.slice(),seeds:seeds.slice(),sc:sc.slice(),ps:ps.slice(),go,start,el});
+  start();
+}));
+
+/* ---------- ٤١) الكلمة المخفية ---------- */
+const GRP_HIDE=[['مدرسة','مكان بيتعلم فيه العيال'],['تليفون','بنكلم بيه الناس'],['بحر','مايه مالحة وكبيرة'],['مفتاح','بنفتح بيه الباب'],['شمعة','بتنوّر لما النور يقطع']];
+add('grphidden','الكلمة المخفية','', 'ألعاب جماعية','تلميح و٦ حروف ملخبطة — اللي يعرف الكلمة يكتبها وياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const items=shuffle(GRP_HIDE.slice()).slice(0,3);
+  let ii=0;
+  const scramble=w=>shuffle(w.split('')).join(' ');
+  const go=()=>{
+    if(ii>=items.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الكلمات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">تلميح</div><div class="big gold" style="line-height:1.6">${esc(items[ii][1])}</div><div class="big" style="margin-top:8px;letter-spacing:4px">${esc(scramble(items[ii][0]))}</div></div><div class="panel"><input class="search" id="hdin" placeholder="اكتب الكلمة" style="margin:6px 0"></div><div class="row"><button class="btn" id="hdok" style="flex:1">تحقق</button><button class="btn alt" id="hdskip" style="flex:1">وريني الإجابة</button></div><div class="panel" style="text-align:center;min-height:18px" id="hdmsg"></div>`;
+    $('#hdok').onclick=()=>{
+      const v=$('#hdin').value.trim();
+      if(v===items[ii][0]){
+        el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="big gold">${esc(items[ii][0])}</div><div class="muted">صح! مين اللي قالها؟</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)}</button>`).join('')}<button class="opt" data-i="-1">محدش</button></div>`;
+        $$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)sc[i]++;ii++;go()});
+      } else {
+        const m=$('#hdmsg');if(m)m.textContent='مش هي — جرّب تاني';
+      }
+    };
+    $('#hdskip').onclick=()=>{
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">${esc(items[ii][1])}</div><div class="big gold">${esc(items[ii][0])}</div></div><div class="row"><button class="btn" id="hdnext" style="flex:1">الكلمة اللي بعدها</button></div>`;
+      $('#hdnext').onclick=()=>{ii++;go()};
+    };
+  };
+  window.__ghidden=()=>({ii,items:items.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٤٢) مين ده؟ ---------- */
+const GRP_WHO=['لاعب كورة مشهور','ممثل مصري','مطرب','شخصية كرتون','مذيع'];
+add('grpwho','مين ده؟','', 'ألعاب جماعية','واحد بيوصف شخصية مشهورة من غير ما يقول اسمها والباقي يخمّنوا — اللي يعرف بياخد نقطة',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  const kinds=shuffle(GRP_WHO.slice()).slice(0,4);
+  let ki=0,actor=0;
+  const go=()=>{
+    if(ki>=kinds.length){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الشخصيات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الدور ${arNum(ki+1)} من ${arNum(kinds.length)}</div><div class="big gold">${esc(kinds[ki])}</div><div class="muted" style="margin-top:6px">اللي بيوصف: <b>${esc(ps[actor])}</b> — من غير ما يقول الاسم</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)} عرف</button>`).join('')}<button class="opt" data-i="-1">محدش عرف</button></div>`;
+    $$('.opt',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)sc[i]++;ki++;actor=(actor+1)%ps.length;go()});
+  };
+  window.__gwho=()=>({ki,actor,kinds:kinds.slice(),sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));
+
+/* ---------- ٤٣) متجمّد ---------- */
+add('grpfreeze','متجمّد','', 'ألعاب جماعية','الموسيقى بتشتغل والكل بيرقص، وأول ما تقف كل واحد يتجمّد مكانه — اللي يتحرك يخرج',el=>needPlayers(2,()=>{
+  const ps=[...players()],sc=ps.map(()=>0);
+  let round=0,stop=null,playing=false;
+  const go=()=>{
+    if(round>=3){el.innerHTML=grpBoard(ps,sc)+grpEnd(ps,sc,'خلصت الجولات');return}
+    el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">الجولة ${arNum(round+1)} من ٣</div><div class="big gold" id="fzstate">${playing?'الموسيقى شغالة — ارقصوا':'استنوا الموسيقى'}</div><div class="muted" style="margin-top:6px">أول ما الموسيقى تقف: تجمّدوا</div></div><div class="row"><button class="btn" id="fzgo" style="flex:1">${playing?'وقّف الموسيقى':'شغّل الموسيقى'}</button></div><div id="fzvote"></div>`;
+    $('#fzgo').onclick=()=>{
+      if(!playing){
+        playing=true;
+        try{SFX.startMusic()}catch(e){}
+        go();
+        return;
+      }
+      playing=false;
+      try{SFX.stopMusic()}catch(e){}
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="big gold">تجمّدوا!</div><div class="muted">مين اتحرك؟</div></div><div class="opts">${ps.map((p,i)=>`<button class="opt" data-i="${i}">${esc(p)} اتحرك</button>`).join('')}<button class="opt" data-i="-1">محدش اتحرك</button></div>`;
+      $$('.opt',el).forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.i;
+        if(i>=0){ps.forEach((_,k)=>{if(k!==i)sc[k]++})}
+        round++;go();
+      });
+    };
+  };
+  window.__gfreeze=()=>({round,playing,sc:sc.slice(),ps:ps.slice(),go,el});
+  go();
+}));

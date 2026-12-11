@@ -14,7 +14,7 @@ add('boxing','ملاكمة الحلبة','🥊','ألعاب سرعة','اضرب 
     <span>الوقت <b id="bxt" style="font-size:19px">60</b></span>
     <span>الخصم <b class="gold" id="bxb" style="font-size:19px">100</b></span></div>
   <div class="row"><canvas id="bxcv" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#160b12;border-radius:14px;touch-action:none;box-shadow:0 10px 26px #00000066"></canvas></div>
-  <div class="row" style="gap:8px"><button class="btn" id="bxb2" style="flex:1 1 0;white-space:nowrap">اتقي 🛡</button><button class="btn" id="bxpp" style="flex:1 1 0;white-space:nowrap">اضرب 🥊</button><button class="btn alt" id="bxr" style="flex:1 1 0;white-space:nowrap">من الأول</button></div>`;
+  <div class="row" style="gap:8px"><button class="btn" id="bxb2" style="flex:1 1 0;white-space:nowrap">اتقي</button><button class="btn" id="bxpp" style="flex:1 1 0;white-space:nowrap">اضرب</button><button class="btn alt" id="bxr" style="flex:1 1 0;white-space:nowrap">من الأول</button></div>`;
   const cv=$('#bxcv',el),g=cv.getContext('2d');
   const upd=()=>{const a=$('#bxp',el);if(a)a.textContent=Math.max(0,Math.round(php));
     const b=$('#bxb',el);if(b)b.textContent=Math.max(0,Math.round(bhp));

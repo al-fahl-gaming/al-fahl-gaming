@@ -15,7 +15,7 @@ add('longjump','الوثب الطويل','🏃','ألعاب مهارة','دوس 
     <span>الرقم <b id="ljb" style="font-size:17px">${best}</b></span></div>
   <div class="row"><canvas id="ljc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#bfe4f6;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="row" style="display:flex;gap:10px;max-width:400px;margin:8px auto 0">
-    <button class="btn" id="ljgo" style="flex:1.4;font-size:19px;padding:14px">🏃 جري</button>
+    <button class="btn" id="ljgo" style="flex:1.4;font-size:19px;padding:14px">جري</button>
     <button class="btn alt" id="ljmp" style="flex:1;font-size:19px;padding:14px">↑ نطة</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="ljh">${msg}</div>`;
   const cv=$('#ljc',el),g=cv.getContext('2d');

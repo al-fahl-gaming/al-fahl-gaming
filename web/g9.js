@@ -55,7 +55,7 @@ add('domino','دومينو','🎲','ألعاب كوتشينة','2 لـ 4 لاع�
       for(let g=0;g<40&&!acted&&ok();g++){const hand=H[me];const okm=hand.map(fits),can=okm.some(x=>x);
         if(isH){if(cfg.h>1&&g===0)await handoff(el,N[me]);if(!ok())return;
           const noMove=!can;const canDraw=yard.length>0;
-          view(`دورك يا ${esc(N[me])}`+(noMove?(canDraw?' · مفيش قطعة تنزلها، اسحب':' · مفيش قطعة والكومة فاضية'):''),hand,okm,noMove?(canDraw?'<button class="btn" id="dr">اسحب قطعة 🁣</button>':'<button class="btn" id="ps">عدّي</button>'):'');
+          view(`دورك يا ${esc(N[me])}`+(noMove?(canDraw?' · مفيش قطعة تنزلها، اسحب':' · مفيش قطعة والكومة فاضية'):''),hand,okm,noMove?(canDraw?'<button class="btn" id="dr">اسحب قطعة</button>':'<button class="btn" id="ps">عدّي</button>'):'');
           const act=await new Promise(r=>{$$('.dmbtn',el).forEach(b=>b.onclick=()=>r(['p',+b.dataset.i]));const d=$('#dr');if(d)d.onclick=()=>r(['d']);const p=$('#ps');if(p)p.onclick=()=>r(['s'])});if(!ok())return;
           if(act[0]==='d'){hand.push(yard.pop());continue}
           if(act[0]==='s'){pass++;acted=true;break}

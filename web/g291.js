@@ -73,9 +73,9 @@ add('crossword','الكلمات المتقاطعة','🧩','ألعاب ذكاء'
   <div id="cwg"></div>
   <div class="kb" id="cwk"></div>
   <div class="row" style="display:flex;gap:8px;max-width:400px;margin:10px auto 0">
-    <button class="btn" id="cwck" style="flex:1;font-size:17px;padding:12px">✅ تحقق</button>
-    <button class="btn alt" id="cwnx" style="flex:1;font-size:15px;padding:12px;white-space:nowrap">⏭️ تانية</button>
-    <button class="btn alt" id="cwns" style="flex:1;font-size:16px;padding:12px">🔄 جديدة</button></div>
+    <button class="btn" id="cwck" style="flex:1;font-size:17px;padding:12px">تحقق</button>
+    <button class="btn alt" id="cwnx" style="flex:1;font-size:15px;padding:12px;white-space:nowrap">⏭ تانية</button>
+    <button class="btn alt" id="cwns" style="flex:1;font-size:16px;padding:12px">جديدة</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="cwh">دوس على أي مربع وابدأ تكتب</div>`;
 
   const gEl=$('#cwg',el);

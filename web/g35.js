@@ -130,7 +130,7 @@ add('dots','النقط والمربعات','🔳','ألعاب ذكاء','كمّ�
       if(g){paint();later(500,bot)}else{turn=1;paint()}
     };
     const build=()=>{
-      el.innerHTML=`<div class="row"><button class="tab ${lvl==='easy'?'on':''}" id="dtlz">سهل 🙂</button><button class="tab ${lvl==='hard'?'on':''}" id="dtlh">صعب 🤖</button></div>
+      el.innerHTML=`<div class="row"><button class="tab ${lvl==='easy'?'on':''}" id="dtlz">سهل</button><button class="tab ${lvl==='hard'?'on':''}" id="dtlh">صعب</button></div>
         <div class="panel row" style="justify-content:space-around"><span>🟨 إنت <b class="gold big" id="dts1">0</b></span><span>🟦 البوت <b class="gold big" id="dts2">0</b></span></div>
         <div class="panel" style="text-align:center" id="dtst"></div>
         <div><canvas id="dtc"></canvas></div>

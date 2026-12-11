@@ -13,7 +13,7 @@ add('balbal','لعبة البلبل','🌪️','ألعاب مهارة','بلبل
     <span>أحسن <b id="blb" style="font-size:19px">${best}</b></span></div>
   <div class="row"><canvas id="blc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#1a1424;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="row" style="display:flex;gap:10px;max-width:400px;margin:8px auto 0">
-    <button class="btn" id="blgo" style="flex:1.5;font-size:20px;padding:14px">💥 ادفع</button>
+    <button class="btn" id="blgo" style="flex:1.5;font-size:20px;padding:14px">ادفع</button>
     <button class="btn alt" id="blrs" style="flex:1;font-size:17px;padding:14px">من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="blh">${msg}</div>`;
   const cv=$('#blc',el),g=cv.getContext('2d');

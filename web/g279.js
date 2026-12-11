@@ -12,7 +12,7 @@ add('rings','لعبة الحلقات','🎯','ألعاب مهارة','اسحب �
     <span>أحسن <b id="rgb" style="font-size:19px">${best}</b></span></div>
   <div class="row"><canvas id="rgc2" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#101a2c;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="rgh">${msg}</div>
-  <div class="row" style="margin-top:8px"><button class="btn sm alt" id="rgset">🔄 من الأول</button></div>`;
+  <div class="row" style="margin-top:8px"><button class="btn sm alt" id="rgset">من الأول</button></div>`;
   const cv=$('#rgc2',el),g=cv.getContext('2d');
 
   const upd=()=>{

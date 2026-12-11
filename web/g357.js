@@ -83,7 +83,7 @@ add('spelling','الإملاء','✍️','ألعاب معلومات','اختار
       '<div style="font-size:19px;font-weight:800">'+ar(score)+' من '+ar(NQ)+' صح</div>'+
       '<div class="muted" style="font-size:13.5px;margin-top:6px">أحسن نتيجة '+ar(best)+'</div>'+
       '<button class="btn" id="spA" style="margin-top:12px;font-size:16px;padding:11px;max-width:220px">العب تاني</button>'+
-      '<button class="btn alt" id="spSh" style="margin-top:8px;font-size:16px;padding:11px;max-width:220px">📤 شارك نتيجتك</button></div></div>';
+      '<button class="btn alt" id="spSh" style="margin-top:8px;font-size:16px;padding:11px;max-width:220px">شارك نتيجتك</button></div></div>';
     $('#spA').onclick=()=>start();
     {const s2=$('#spSh');if(s2)s2.onclick=()=>shareResult('spelling','✍️ الإملاء: '+score+' من '+NQ+' صح')}
   };

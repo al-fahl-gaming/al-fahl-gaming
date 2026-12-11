@@ -7,7 +7,7 @@ add('ludo','لودو','🎲','ألعاب ذكاء','وصّل ٤ قطع للنص 
   const NM=['إنت','أزرق','أخضر','أصفر'];
   const SAFE=[0,8,13,21,26,34,39,47];
   const start=()=>{
-    el.innerHTML=`<div class="panel" style="text-align:center;padding:8px 10px" id="lm">دورك: ارمي النرد</div><div class="row" style="justify-content:center"><canvas id="cv" width="${S}" height="${S}" style="border-radius:22px;max-width:100%;display:block;box-shadow:0 10px 26px #00000088"></canvas></div><div class="row" id="sc" style="justify-content:center;gap:5px;flex-wrap:wrap"></div><div class="row" style="justify-content:center;gap:10px"><button class="btn" id="rl">🎲 ارمي</button><button class="btn sm alt" id="nw">من الأول</button></div>`;
+    el.innerHTML=`<div class="panel" style="text-align:center;padding:8px 10px" id="lm">دورك: ارمي النرد</div><div class="row" style="justify-content:center"><canvas id="cv" width="${S}" height="${S}" style="border-radius:22px;max-width:100%;display:block;box-shadow:0 10px 26px #00000088"></canvas></div><div class="row" id="sc" style="justify-content:center;gap:5px;flex-wrap:wrap"></div><div class="row" style="justify-content:center;gap:10px"><button class="btn" id="rl">ارمي</button><button class="btn sm alt" id="nw">من الأول</button></div>`;
     const cv=$('#cv'),g=cv.getContext('2d');
     const P=[0,1,2,3].map(()=>[-1,-1,-1,-1]);
     let cur=0,dice=0,phase='roll',sixes=0,over=false,movable=[],last=null,anim=null,raf=0,shk=0,parts=[];

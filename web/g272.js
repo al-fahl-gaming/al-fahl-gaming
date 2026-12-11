@@ -44,9 +44,9 @@ add('biz','مشروعي','🧃','ألعاب ذكاء','ابدأ بعربية ع�
     <div style="height:9px;background:rgba(255,255,255,.12);border-radius:6px;margin-top:6px;overflow:hidden">
       <div id="bzbar" style="height:100%;width:0%;background:linear-gradient(90deg,#c9a227,#ffe08a);border-radius:6px"></div></div>
   </div>
-  <div class="row"><button class="btn" id="bzbtn" style="width:100%;font-size:21px;padding:16px 10px">🧃 اعصر كوباية (+١)</button></div>
+  <div class="row"><button class="btn" id="bzbtn" style="width:100%;font-size:21px;padding:16px 10px">اعصر كوباية (+١)</button></div>
   <div id="bzlist" style="margin-top:6px"></div>
-  <div class="row" style="margin-top:10px"><button class="btn sm alt" id="bzreset">🔄 ابدأ من جديد</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sm alt" id="bzreset">ابدأ من جديد</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="bzh">كل ما تطور، الفلوس بتيجي أسرع — والتقدم والأهداف بيتحفظوا لوحدهم</div>`;
   const cashEl=$('#bzcash',el),psEl=$('#bzps',el),bestEl=$('#bzbest',el),btn=$('#bzbtn',el),list=$('#bzlist',el),hint=$('#bzh',el);
 
