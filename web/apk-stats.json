@@ -1,0 +1,22 @@
+{
+  "app": "al-fahl-gaming",
+  "total_downloads": 0,
+  "by_release": [
+    {
+      "release": "v8.298",
+      "asset": "al-fahl-gaming.apk",
+      "downloads": 0,
+      "published_at": "2026-12-11T17:21:21Z"
+    }
+  ],
+  "counted_source": "GitHub release assets: GitHub counts each completed download server-side.",
+  "live_endpoint": "https://api.github.com/repos/al-fahl-gaming/al-fahl-gaming/releases",
+  "counted_download_url": "https://github.com/al-fahl-gaming/al-fahl-gaming/releases/latest/download/al-fahl-gaming.apk",
+  "mirror_uncounted": "https://al-fahl-gaming.surge.sh/al-fahl-gaming.apk",
+  "mediafire": {
+    "url": "https://www.mediafire.com/file/m4h4x5893dgdsvt/1-al-fahl-gaming.apk/file",
+    "downloads": null,
+    "note": "MediaFire does not publish a download count on the public file page; only the owner account dashboard shows it."
+  },
+  "updated_at": "2026-12-11T17:22:11+00:00"
+}
