@@ -1,6 +1,6 @@
 /* Al-Fahl Gaming - core */
 const CREDITS='OG و MIT';
-const VERSION='8.302';
+const VERSION='8.303';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rand=n=>Math.floor(Math.random()*n);
@@ -149,6 +149,35 @@ const dnum=s=>{const a=String(s).split('-').map(Number);return Math.floor(Date.U
 function dailyPick(G){let h=7;const k=dkey();for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return G[h%G.length]}
 function dailyStreak(){const s=store.get('daily',null)||{last:'',n:0};const t=dkey();if(s.last===t)return s.n;if(s.last&&dnum(s.last)===dnum(t)-1)return s.n;return 0}
 function markDaily(){const t=dkey();const s=store.get('daily',null)||{last:'',n:0};if(s.last===t)return s.n;const n=(s.last&&dnum(s.last)===dnum(t)-1)?s.n+1:1;store.set('daily',{last:t,n});return n}
+
+/* عدّاد التحميل: بيبعت نوع الجهاز والعيلة واللغة وحجم الشاشة ولو التطبيق متثبت */
+function apkPing(){
+  try{
+    var B='https://abacus.jasoncameron.dev/hit/fahl-gaming/';
+    var ua=(navigator.userAgent||'').toLowerCase();
+    var cls='other';
+    if(/android/.test(ua))cls='android';
+    else if(/iphone|ipod|ipad/.test(ua))cls='ios';
+    else if(/windows/.test(ua))cls='windows';
+    else if(/mac os|macintosh/.test(ua))cls='macos';
+    else if(/linux|x11|cros/.test(ua))cls='linux';
+    var fam='other';
+    var F=[['samsung','samsung'],['sm-','samsung'],['xiaomi','xiaomi'],['redmi','xiaomi'],['poco','xiaomi'],['mi ','xiaomi'],['huawei','huawei'],['honor','huawei'],['oppo','oppo'],['cph','oppo'],['vivo','vivo'],['oneplus','oneplus'],['realme','realme'],['moto','motorola'],['pixel','pixel'],['infinix','infinix'],['tecno','tecno'],['iphone','iphone'],['ipad','ipad']];
+    for(var i=0;i<F.length;i++){if(ua.indexOf(F[i][0])>=0){fam=F[i][1];break}}
+    if(fam==='other'){ if(cls==='windows')fam='windows'; else if(cls==='macos')fam='macos'; else if(cls==='linux')fam='linux'; else if(cls==='android')fam='android-other'; }
+    var w=Math.max((window.screen&&screen.width)||0, window.innerWidth||0);
+    var sc = w>=900?'xl' : w>=600?'l' : w>=400?'m' : 's';
+    var lg=(navigator.language||'en').toLowerCase().slice(0,2);
+    lg = lg==='ar'?'ar' : lg==='en'?'en' : 'other';
+    var pwa=false;
+    try{ pwa = (window.matchMedia&&matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(e){}
+    var keys=['apk-downloads-1','apk-dl-'+cls,'apk-dl-ua-'+fam,'apk-dl-sc-'+sc,'apk-dl-lang-'+lg,(pwa?'apk-dl-pwa':'apk-dl-web')];
+    for(var k=0;k<keys.length;k++){
+      try{fetch(B+keys[k],{keepalive:true,mode:'cors'}).catch(function(){})}catch(e){}
+    }
+  }catch(e){}
+}
+
 const arNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
 function dailyHtml(G){const g=dailyPick(G);if(!g)return'';const st=dailyStreak();
   const done=((store.get('daily',null)||{}).last||'')===dkey();
@@ -367,7 +396,7 @@ function home(){
   ${cat==='الكل'&&!q?dailyHtml(G):''}${starterHtml()}<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><input class="search" id="q" placeholder="دوّر على لعبة (بالعربي أو الإنجليزي)" value="${esc(q)}" style="margin:0;flex:1;min-width:0">${q?`<button class="btn sm alt" id="qclr" aria-label="امسح البحث" style="margin:0;padding:10px 12px;font-size:16px">${SV('close')}</button>`:""}</div>
   ${recentHtml()}${topHtml(G)}<div class="tabs">${cats.map(c=>`<button class="tab ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div><div class="row" style="gap:6px;margin:8px 0 0;flex-wrap:wrap;justify-content:flex-start">${[['def','افتراضي'],['az','أبجدي'],['played','الأكثر لعباً'],['new','الجديد']].map(([k,l])=>`<button class="btn sm ${sort===k?'':'alt'}" data-sort="${k}" style="padding:6px 10px;font-size:12px${sort===k?';background:#ffd54a;color:#1a1030;font-weight:800':''}">${l}</button>`).join('')}</div>
   <div class="row"><button class="btn sm" id="rnd">${unplayedIn(G.filter(inCat)).length?`جديدة عليك (${unplayedIn(G.filter(inCat)).length})`:'لعبة عشوائية'}</button><button class="btn sm alt" id="sug">رشّحلي</button><a class="btn sm alt" href="guide.html" style="text-decoration:none">كيف تلعب</a><button class="btn sm alt" id="achb">${SV('trophy')} أوسمتي ${achUnlocked().length}/${ACH.length}</button></div>${(cat!=='الكل'||nq)?`<div class="muted" style="font-size:12px;margin:4px 0 2px">${list.length} لعبة · لعبت ${list.length-unplayedIn(list).length} منها</div>`:''}<div class="grid">${cardsHtml}</div>${list.length>shown?`<div class="row"><button class="btn sm alt" id="more">أظهر المزيد (${list.length-shown})</button></div>`:''}
-  ${achNudgeHtml()}<div class="row">${canInstall()?'<button class="btn sm alt" id="inst">'+SV('install')+' ثبّت التطبيق</button>':''}<button class="btn sm alt" id="snd">${store.get('mute',false)?'الصوت مقفول':'الصوت شغال'}</button><button class="btn sm alt" id="mus">${store.get('music',false)?'الموسيقى شغالة':'الموسيقى مقفولة'}</button><button class="btn sm alt" id="shb">${SV('share')} شارك التطبيق</button><button class="btn sm alt" id="stb">${SV('stats')} إحصائياتي</button><button class="btn sm alt" id="catb">${SV('cats')} الأقسام</button><a class="btn sm alt" href="https://github.com/al-fahl-gaming/al-fahl-gaming/releases/latest/download/al-fahl-gaming.apk" rel="noopener" onclick="try{fetch('https://abacus.jasoncameron.dev/hit/fahl-gaming/apk-downloads-1',{keepalive:true}).catch(function(){})}catch(e){}" style="text-decoration:none">${SV('install')} حمّل ملف التطبيق (APK)</a></div><div class="foot">تم الصنع بواسطة <b>${CREDITS}</b><br>الفحل جيمنج · الإصدار ${VERSION}</div>`;
+  ${achNudgeHtml()}<div class="row">${canInstall()?'<button class="btn sm alt" id="inst">'+SV('install')+' ثبّت التطبيق</button>':''}<button class="btn sm alt" id="snd">${store.get('mute',false)?'الصوت مقفول':'الصوت شغال'}</button><button class="btn sm alt" id="mus">${store.get('music',false)?'الموسيقى شغالة':'الموسيقى مقفولة'}</button><button class="btn sm alt" id="shb">${SV('share')} شارك التطبيق</button><button class="btn sm alt" id="stb">${SV('stats')} إحصائياتي</button><button class="btn sm alt" id="catb">${SV('cats')} الأقسام</button><a class="btn sm alt" href="https://github.com/al-fahl-gaming/al-fahl-gaming/releases/latest/download/al-fahl-gaming.apk" rel="noopener" onclick="try{apkPing()}catch(e){}" style="text-decoration:none">${SV('install')} حمّل ملف التطبيق (APK)</a></div><div class="foot">تم الصنع بواسطة <b>${CREDITS}</b><br>الفحل جيمنج · الإصدار ${VERSION}</div>`;
   $('#q').oninput=e=>{q=e.target.value.trim();shown=BATCH;const pos=e.target.selectionStart;home();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)};
   $('#q').onkeydown=e=>{if(e.key==='Enter'){const t=$('.card');if(t){e.preventDefault();openGame(t.dataset.id)}}
     else if(e.key==='Escape'){q='';shown=BATCH;home();const i=$('#q');if(i)i.focus()}};

@@ -1,0 +1,42 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إحصائيات تحميل التطبيق — الفحل جيمنج</title>
+<style>
+body{background:#140d24;color:#efe9ff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;padding:18px}
+h1{font-size:19px;margin:0 0 4px}
+p.muted{color:#b9a9d6;font-size:13px;line-height:1.7;margin:6px 0 14px}
+h2{font-size:15px;color:#ffd166;margin:18px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#1d1436;border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #2c2148}
+th{background:#241a44;font-weight:600;font-size:13px;color:#cdbff5}
+td.n{font-variant-numeric:tabular-nums;font-weight:700;color:#69f0ae}
+.big{font-size:26px;color:#ffd166;font-weight:800}
+.foot{color:#8d7fb0;font-size:12px;margin-top:18px;line-height:1.7}
+</style></head><body>
+<h1>إحصائيات تحميل التطبيق</h1>
+<p class="muted">الأرقام دي بتتحسب من دوسة زر التحميل جوه التطبيق نفسه. أي تحميل من رابط ميديا فاير أو رابط مباشر مش بيتحسب هنا.</p>
+<div id="out">جاري التحميل…</div>
+<div class="foot">الصفحة بتقرأ العدادات لحظة فتحها، فلو الرقم ثابت يبقى مفيش تحميل جديد.</div>
+<script>
+var NS='https://abacus.jasoncameron.dev/get/fahl-gaming/';
+var GROUPS=[
+ {t:'الإجمالي',rows:[['apk-downloads-1','كل دوسات زر التحميل']]},
+ {t:'نوع الجهاز',rows:[['apk-dl-android','أندرويد'],['apk-dl-ios','آيفون / آيباد'],['apk-dl-windows','ويندوز'],['apk-dl-macos','ماك'],['apk-dl-linux','لينكس / كروم'],['apk-dl-other','غير معروف']]},
+ {t:'عيلة الجهاز',rows:[['apk-dl-ua-samsung','سامسونج'],['apk-dl-ua-xiaomi','شاومي / ريدمي / بوكو'],['apk-dl-ua-huawei','هواوي / هونر'],['apk-dl-ua-oppo','أوبو'],['apk-dl-ua-vivo','فيفو'],['apk-dl-ua-oneplus','ون بلس'],['apk-dl-ua-realme','ريلمي'],['apk-dl-ua-motorola','موتورولا'],['apk-dl-ua-pixel','جوجل بكسل'],['apk-dl-ua-infinix','إنفينكس'],['apk-dl-ua-tecno','تكنو'],['apk-dl-ua-android-other','أندرويد تاني'],['apk-dl-ua-iphone','آيفون'],['apk-dl-ua-ipad','آيباد'],['apk-dl-ua-windows','ويندوز'],['apk-dl-ua-macos','ماك'],['apk-dl-ua-linux','لينكس'],['apk-dl-ua-other','غير معروف']]},
+ {t:'حجم الشاشة',rows:[['apk-dl-sc-s','صغيرة (أقل من ٤٠٠)'],['apk-dl-sc-m','متوسطة (٤٠٠–٥٩٩)'],['apk-dl-sc-l','كبيرة (٦٠٠–٨٩٩)'],['apk-dl-sc-xl','ضخمة (٩٠٠+)']]},
+ {t:'لغة الجهاز',rows:[['apk-dl-lang-ar','عربي'],['apk-dl-lang-en','إنجليزي'],['apk-dl-lang-other','لغة تانية']]},
+ {t:'طريقة التشغيل',rows:[['apk-dl-pwa','متثبت كتطبيق (PWA)'],['apk-dl-web','جوه المتصفح']]}
+];
+function get(k){return fetch(NS+k).then(function(r){return r.json()}).then(function(j){return (j&&typeof j.value==='number')?j.value:0}).catch(function(){return 0})}
+Promise.all(GROUPS.map(function(g){return Promise.all(g.rows.map(function(r){return get(r[0])}))})).then(function(all){
+  var html='';
+  all.forEach(function(vals,gi){
+    var g=GROUPS[gi],sum=0;
+    html+='<h2>'+g.t+'</h2><table>';
+    g.rows.forEach(function(r,ri){sum+=vals[ri];html+='<tr><td>'+r[1]+'</td><td class="n">'+vals[ri]+'</td></tr>'});
+    html+='</table>';
+    if(g.t==='الإجمالي')html+='<p class="muted">إجمالي دوسات زر التحميل: <span class="big">'+sum+'</span></p>';
+  });
+  document.getElementById('out').innerHTML=html;
+});
+</script></body></html>
