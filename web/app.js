@@ -1,6 +1,6 @@
 /* Al-Fahl Gaming - core */
-const CREDITS='OG و MIT';
-const VERSION='8.303';
+const CREDITS='OG و MAT';
+const VERSION='8.304';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rand=n=>Math.floor(Math.random()*n);
@@ -393,6 +393,7 @@ function home(){
   const vis=list.slice(0,shown);
   const cardsHtml=vis.map(g=>`<button class="card" data-id="${g.id}"><span class="fav ${isFav(g.id)?'on':''}" data-fav="${g.id}">${isFav(g.id)?SV('starOn'):SV('star')}</span><span class="ic">${gameIc(g)}</span>${isNew(g.id)?'<span style="display:inline-block;background:#ff6d00;color:#fff;border-radius:8px;font-size:10px;padding:1px 7px;margin:1px 0 2px;font-weight:bold">جديد</span>':''}<b>${g.name}</b><small>${g.desc}</small></button>`).join('')||('<p class="muted">'+emptyMsg+'</p>');
   $('#stage').innerHTML=`<div class="hero"><div class="big"><img src="icon-192.png" width="76" height="76" alt="الفحل جيمنج" style="border-radius:18px;box-shadow:0 8px 22px #0007;display:inline-block"></div><p><span class="chip" style="background:#2e7d32">مجاني · بدون إعلانات</span></p><p>${G.length} لعبة · مجانية · بدون إنترنت بعد أول فتح</p><p style="font-size:12.5px;margin:6px 0 0">لعبت <b style="color:#ffd54a">${played}</b> من <b>${G.length}</b></p><div style="height:7px;background:rgba(255,255,255,.14);border-radius:5px;width:min(68vw,230px);margin:7px auto 0;overflow:hidden"><div style="height:100%;width:${G.length?Math.round(played/G.length*100):0}%;background:linear-gradient(90deg,#ffd54a,#ff6d00);border-radius:5px"></div></div></div>
+  <div class="panel" id="mkgo" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0 0;cursor:pointer"><span style="font-size:20px;line-height:1">${SV('players')}</span><div style="flex:1;min-width:0;text-align:right"><b style="font-size:15px">صناع التطبيق</b><div class="muted" style="font-size:12px">OG و MAT</div></div><span class="btn sm" style="padding:6px 12px;flex:0 0 auto">شوف</span></div>
   ${cat==='الكل'&&!q?dailyHtml(G):''}${starterHtml()}<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><input class="search" id="q" placeholder="دوّر على لعبة (بالعربي أو الإنجليزي)" value="${esc(q)}" style="margin:0;flex:1;min-width:0">${q?`<button class="btn sm alt" id="qclr" aria-label="امسح البحث" style="margin:0;padding:10px 12px;font-size:16px">${SV('close')}</button>`:""}</div>
   ${recentHtml()}${topHtml(G)}<div class="tabs">${cats.map(c=>`<button class="tab ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div><div class="row" style="gap:6px;margin:8px 0 0;flex-wrap:wrap;justify-content:flex-start">${[['def','افتراضي'],['az','أبجدي'],['played','الأكثر لعباً'],['new','الجديد']].map(([k,l])=>`<button class="btn sm ${sort===k?'':'alt'}" data-sort="${k}" style="padding:6px 10px;font-size:12px${sort===k?';background:#ffd54a;color:#1a1030;font-weight:800':''}">${l}</button>`).join('')}</div>
   <div class="row"><button class="btn sm" id="rnd">${unplayedIn(G.filter(inCat)).length?`جديدة عليك (${unplayedIn(G.filter(inCat)).length})`:'لعبة عشوائية'}</button><button class="btn sm alt" id="sug">رشّحلي</button><a class="btn sm alt" href="guide.html" style="text-decoration:none">كيف تلعب</a><button class="btn sm alt" id="achb">${SV('trophy')} أوسمتي ${achUnlocked().length}/${ACH.length}</button></div>${(cat!=='الكل'||nq)?`<div class="muted" style="font-size:12px;margin:4px 0 2px">${list.length} لعبة · لعبت ${list.length-unplayedIn(list).length} منها</div>`:''}<div class="grid">${cardsHtml}</div>${list.length>shown?`<div class="row"><button class="btn sm alt" id="more">أظهر المزيد (${list.length-shown})</button></div>`:''}
@@ -401,6 +402,7 @@ function home(){
   $('#q').onkeydown=e=>{if(e.key==='Enter'){const t=$('.card');if(t){e.preventDefault();openGame(t.dataset.id)}}
     else if(e.key==='Escape'){q='';shown=BATCH;home();const i=$('#q');if(i)i.focus()}};
   {const qc=$('#qclr');if(qc)qc.onclick=()=>{q='';shown=BATCH;home();const i=$('#q');if(i)i.focus()}}
+  $('#mkgo').onclick=openMakers;
   $('#rnd').onclick=()=>{const pool=G.filter(inCat);const fresh=unplayedIn(pool);bumpRnd();openGame(pick(fresh.length?fresh:(pool.length?pool:G)).id)};
   {const dc=$('#daycard');if(dc){const go=()=>{markDaily();openGame(dc.dataset.id)};dc.onclick=go;const b=$('#daygo');if(b)b.onclick=e=>{e.stopPropagation();go()}}}
   $$('.tab').forEach(b=>b.onclick=()=>{cat=b.dataset.c;shown=BATCH;home()});$$('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;store.set('sort',sort);shown=BATCH;home()});
@@ -436,6 +438,36 @@ function toggleFull(){
   setTimeout(()=>{const b=$('#fsb');if(b){b.innerHTML=isFull()?SV('shrink'):SV('full');b.title=isFull()?'خروج من التوسيع':'توسيع'}},250);
 }
 document.addEventListener('fullscreenchange',()=>{const b=$('#fsb');if(b){b.innerHTML=isFull()?SV('shrink'):SV('full');b.title=isFull()?'خروج من التوسيع':'توسيع'}});
+
+/* صفحة صناع التطبيق */
+const MAKERS=[
+ {ini:'OG',img:'makers-og.jpg',glow:'#5b7cff'},
+ {ini:'MAT',img:'makers-mat.jpg',glow:'#ff5a3c'}
+];
+function makersHtml(){
+  return `<div class="panel" style="text-align:center;margin:0 0 12px;padding:14px 10px"><div class="big gold">صناع التطبيق</div><div class="muted" style="margin-top:4px">اللي تعبوا في اللعبة دي</div></div>`+
+  MAKERS.map(m=>`<div style="position:relative;border-radius:20px;overflow:hidden;margin:0 0 14px;box-shadow:0 10px 26px #0008;border:1px solid #ffffff1f;background-image:url('${m.img}');background-size:cover;background-position:center top;min-height:320px;display:flex;flex-direction:column;justify-content:flex-end">
+    <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,5,22,.96) 0%,rgba(10,5,22,.78) 34%,rgba(10,5,22,0) 62%)"></div>
+    <div style="position:relative;padding:16px 14px 20px;text-align:right">
+      <div style="font-size:64px;font-weight:900;letter-spacing:6px;line-height:1;color:#fff;text-shadow:0 4px 26px ${m.glow}">${m.ini}</div>
+    </div></div>`).join('')+
+  `<div class="foot" style="margin-top:6px">تم الصنع بواسطة <b>${CREDITS}</b><br>الفحل جيمنج · الإصدار ${VERSION}</div>`;
+}
+function openMakers(){
+  TOK++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];
+  backY=window.scrollY;backShown=shown;
+  if(!(history.state&&history.state.m))history.pushState({m:1},'');
+  $('#title').textContent='صناع التطبيق';
+  {const t1=$('#top');if(t1)t1.classList.add('ingame')}
+  $('#back').classList.remove('hide');
+  {const rs=$('#rst');if(rs)rs.classList.add('hide')}
+  {const h=$('#hlp');if(h)h.classList.add('hide')}
+  {const s=$('#shr');if(s)s.classList.add('hide')}
+  {const f=$('#fsb');if(f)f.classList.add('hide')}
+  $('#stage').innerHTML=makersHtml();
+  window.scrollTo(0,0);
+}
+
 function openGame(id,force){
   backY=window.scrollY;backShown=shown;
   TOK++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];
