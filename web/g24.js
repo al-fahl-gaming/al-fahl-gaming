@@ -4,7 +4,7 @@ add('runner','العدّاء','🏃','ألعاب أركيد','غيّر الحا�
   const AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
   const ar=n=>String(n).split('').map(c=>(AR[+c]===undefined?c:AR[+c])).join('');
   const start=()=>{
-    el.innerHTML=`<div id="rnEnd" style="display:none"></div><div class="panel row" style="justify-content:space-around;align-items:center"><span>نتيجة <b class="gold big" id="rd">٠</b></span><span>عملات <b class="gold big" id="rc">٠</b></span><span>قلوب <b class="big" id="rh" style="color:#ff6b6b;letter-spacing:1px">♥♥♥</b></span><span>أحسن <b class="gold" id="rb">٠</b></span></div><div class="row"><canvas id="cv" width="${W}" height="${H}" style="background:#1b1033;border-radius:8px"></canvas></div><div class="row" style="justify-content:center;gap:10px;margin-top:8px;direction:ltr"><button class="btn sm" id="l">⬅️</button><button class="btn sm" id="pa">⏸ وقف</button><button class="btn sm" id="r">➡️</button></div>`;
+    el.innerHTML=`<div id="rnEnd" style="display:none"></div><div class="panel row" style="justify-content:space-around;align-items:center"><span>نتيجة <b class="gold big" id="rd">٠</b></span><span>عملات <b class="gold big" id="rc">٠</b></span><span>قلوب <b class="big" id="rh" style="color:#ff6b6b;letter-spacing:1px">♥♥♥</b></span><span>أحسن <b class="gold" id="rb">٠</b></span></div><div class="row"><canvas id="cv" width="${W}" height="${H}" style="background:#1b1033;border-radius:8px"></canvas></div><div class="row" style="justify-content:center;gap:10px;margin-top:8px;direction:ltr"><button class="btn sm" id="l">←</button><button class="btn sm" id="pa">⏸ وقف</button><button class="btn sm" id="r">→</button></div>`;
     const cv=$('#cv'),g=cv.getContext('2d');let lane=1,obs=[],coins=0,dist=0,t=0,done=false,sp=4,off=0,hearts=3,inv=0,paused=false,frozen=false;
     let prevBest=0,bestDist=0,prevBestDist=0,rec=false,recDist=false,sc=0,dm=0;
     try{prevBest=+(store.get('runbest',0)||0);prevBestDist=+(localStorage.getItem('fg_rundist')||0)||0}catch(e){prevBest=0;prevBestDist=0}
@@ -12,7 +12,7 @@ add('runner','العدّاء','🏃','ألعاب أركيد','غيّر الحا�
     const mv=d=>{if(!done&&!paused)lane=Math.max(0,Math.min(2,lane+d))};
     listen($('#l'),'click',()=>mv(-1));listen($('#r'),'click',()=>mv(1));
     listen(document,'keydown',e=>{if(e.key==='ArrowLeft')mv(-1);if(e.key==='ArrowRight')mv(1)});
-    listen($('#pa'),'click',()=>{if(done)return;paused=!paused;$('#pa').textContent=paused?'▶️ كمّل':'⏸ وقف'});
+    listen($('#pa'),'click',()=>{if(done)return;paused=!paused;$('#pa').textContent=paused?'▶ كمّل':'⏸ وقف'});
     let tx;listen(cv,'touchstart',e=>{tx=e.touches[0].clientX},{passive:true});listen(cv,'touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>20)mv(dx>0?1:-1);else{const r=cv.getBoundingClientRect();mv(e.changedTouches[0].clientX<r.left+r.width/2?-1:1)}});
     const X=l=>W/6+l*W/3;
     const spawn=()=>{const l=Math.floor(Math.random()*3);{const r=Math.random();if(r<.7)obs.push({l,y:-30,k:'o'});else if(r<.94)obs.push({l,y:-30,k:'c'});else obs.push({l,y:-30,k:'g'})}if(Math.random()<.25){const l2=(l+1+Math.floor(Math.random()*2))%3;obs.push({l:l2,y:-30,k:'o'})}};

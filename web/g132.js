@@ -23,7 +23,7 @@ add('mostlikely','مين فينا أكتر واحد؟','👉','ألعاب جما
         <div class="panel" style="text-align:center;padding:10px 12px"><div class="muted" style="font-size:12.5px">العد التنازلي</div><b class="gold big" id="mcd" style="font-size:30px">${cdPref()}</b></div>
         <div class="panel" style="text-align:center;padding:8px 10px"><div class="muted" style="font-size:12px;margin-bottom:6px">مدة العد</div><div class="row" style="gap:6px">${CDS.map(v=>`<button class="btn${v===cdPref()?'':' alt'}" data-cd="${v}" style="flex:1;font-size:14px;padding:8px 0">${v} ثواني</button>`).join('')}</div></div>
         <div class="panel" style="text-align:center">عدّوا للمدة اللي فوق وكلكم شاوروا على الشخص في نفس اللحظة 👉</div>
-        <div class="row" dir="ltr" style="gap:8px"><button class="btn alt" id="mp" style="flex:1">⬅️ اللي قبله</button><button class="btn" id="mn" style="flex:1">اللي بعده ➡️</button></div>
+        <div class="row" dir="ltr" style="gap:8px"><button class="btn alt" id="mp" style="flex:1">← اللي قبله</button><button class="btn" id="mn" style="flex:1">اللي بعده →</button></div>
         <button class="btn alt" id="msh" style="margin-top:8px">شارك السؤال 📤</button>
         <button class="btn alt" id="mx" style="margin-top:8px">سؤال عشوائي</button>
         <button class="btn" id="mr" style="margin-top:8px">لفة جديدة 🔀</button>`;

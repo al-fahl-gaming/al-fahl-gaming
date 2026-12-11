@@ -84,7 +84,7 @@ add('quizduel','تحدي المعلومات','🏆','ألعاب جماعية','�
     }).join('');
     const act=q('qdAct');
     act.style.display=(phase==='hand'||phase==='reveal'||phase==='end')?'block':'none';
-    act.textContent=(phase==='hand')?'جاهز — دور اللاعب 2':(phase==='reveal')?((qi>=NQ-1)?'شوف النتيجة ➡️':'السؤال اللي بعده ➡️'):'العب تاني';
+    act.textContent=(phase==='hand')?'جاهز — دور اللاعب 2':(phase==='reveal')?((qi>=NQ-1)?'شوف النتيجة →':'السؤال اللي بعده →'):'العب تاني';
   };
 
   const answer=i=>{

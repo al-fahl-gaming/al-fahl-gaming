@@ -21,7 +21,7 @@ add('budget','الميزانية','🛍','ألعاب ذكاء','عندك ميز�
   <div class="panel" style="text-align:center;font-size:15px;margin-top:8px;min-height:22px" id="bdM"></div>
   <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:8px auto 0">
     <button class="btn" id="bdDone" style="font-size:16px;padding:13px">خلصت ✔</button>
-    <button class="btn alt" id="bdNext" style="font-size:16px;padding:13px;display:none">الجولة اللي بعدها ➡️</button></div>
+    <button class="btn alt" id="bdNext" style="font-size:16px;padding:13px;display:none">الجولة اللي بعدها →</button></div>
   <div class="panel" style="text-align:center;font-size:12px;margin-top:6px;opacity:.8">أقل فرق: <b id="bdBest">—</b></div>`;
   const q=id=>document.getElementById(id);
 
@@ -71,7 +71,7 @@ add('budget','الميزانية','🛍','ألعاب ذكاء','عندك ميز�
     q('bdDone').disabled=(t<=0);
     q('bdDone').style.opacity=(t>0)?'1':'.5';
     q('bdNext').style.display=(phase==='over')?'block':'none';
-    q('bdNext').textContent=(round>=NR-1)?'شوف النتيجة ➡️':'الجولة اللي بعدها ➡️';
+    q('bdNext').textContent=(round>=NR-1)?'شوف النتيجة →':'الجولة اللي بعدها →';
     q('bdM').textContent=msg;
     q('bdBest').textContent=(best===null)?'—':best;
   };

@@ -22,7 +22,7 @@ add('cross','عبور الشارع','🚗','ألعاب سرعة','وصّل لل�
 <div class="panel row cr-hud"><span class="cr-k">قلوب<span class="cr-h" id="cr-h">${hearts(3)}</span></span><span class="cr-k">نقط<b class="gold" id="cr-s">0</b></span><span class="cr-k">أفضل<b class="gold" id="cr-b">${bst}</b></span></div>
 <div class="cr-wrap"><canvas id="crcv" width="${W}" height="${H}"></canvas></div>
 <p id="cr-msg" class="muted cr-msg">مرحلة 1 · اتحرك بالأسهم أو بالسحب · الذبابة بـ 5 نقط</p>
-<div class="cr-pad" dir="ltr"><button class="btn sm" id="cr-l">⬅</button><button class="btn sm" id="cr-u">⬆</button><button class="btn sm" id="cr-d">⬇</button><button class="btn sm" id="cr-r">➡</button></div>`;
+<div class="cr-pad" dir="ltr"><button class="btn sm" id="cr-l">←</button><button class="btn sm" id="cr-u">↑</button><button class="btn sm" id="cr-d">↓</button><button class="btn sm" id="cr-r">→</button></div>`;
     const cv=$('#crcv'),g=cv.getContext('2d');
     let px=4,py=Rw-1,lives=3,score=0,level=1,over=false,dead=null,hop=null,tick=0,frz=false;
     let lanes=[],fly=null,banner=null,burst=[];

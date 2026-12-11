@@ -48,7 +48,7 @@ add('robot','برمجة الروبوت','🤖','ألعاب ذكاء','رتّب �
     }
     cmds.forEach(c=>{
       const s=document.createElement('span');
-      s.textContent=c==='f'?'⬆':(c==='l'?'↰':'↱');
+      s.textContent=c==='f'?'↑':(c==='l'?'↰':'↱');
       s.style.cssText='width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#22344a;color:#eaf3ff;font-size:18px;font-weight:800';
       q.appendChild(s);
     });
@@ -199,7 +199,7 @@ add('robot','برمجة الروبوت','🤖','ألعاب ذكاء','رتّب �
     cmds.push(c);usedCmds++;renderQueue();msg='كمّل الأوامر وشغّل';upd();
   };
 
-  mkBtn('⬆ قدّم',()=>addCmd('f'));
+  mkBtn('↑ قدّم',()=>addCmd('f'));
   mkBtn('↰ شمال',()=>addCmd('l'));
   mkBtn('↱ يمين',()=>addCmd('r'));
   mkBtn('▶ شغّل',startRun,'linear-gradient(#8ff0b8,#3fbf7f)');

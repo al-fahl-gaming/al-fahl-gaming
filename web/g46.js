@@ -3,7 +3,7 @@ add('pacman','التهم النقط','🟡','ألعاب سرعة','كُل كل �
   const MAP=['#############','#o....#....o#','#.##.###.##.#','#...........#','#.##.#.#.##.#','#....#.#....#','###.##G##.###','#....#.#....#','#.##.#.#.##.#','#...........#','#.##.###.##.#','#o....P....o#','#############'];
   const N=13,Z=24,S=N*Z,DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
   const start=()=>{
-    el.innerHTML=`<div class="panel" style="text-align:center;padding:8px 10px" id="pm"></div><div class="row"><canvas id="cv" width="${S}" height="${S}" style="width:100%;max-width:330px;display:block;margin:0 auto;border-radius:16px;touch-action:none;box-shadow:0 8px 22px #00000066"></canvas></div><div class="row" dir="ltr" style="justify-content:center;gap:6px"><button class="btn sm" id="bl" style="flex:1">⬅</button><button class="btn sm" id="bu" style="flex:1">⬆</button><button class="btn sm" id="bd" style="flex:1">⬇</button><button class="btn sm" id="br" style="flex:1">➡</button></div><div class="row" style="justify-content:center"><button class="btn sm alt" id="nw">من الأول</button></div>`;
+    el.innerHTML=`<div class="panel" style="text-align:center;padding:8px 10px" id="pm"></div><div class="row"><canvas id="cv" width="${S}" height="${S}" style="width:100%;max-width:330px;display:block;margin:0 auto;border-radius:16px;touch-action:none;box-shadow:0 8px 22px #00000066"></canvas></div><div class="row" dir="ltr" style="justify-content:center;gap:6px"><button class="btn sm" id="bl" style="flex:1">←</button><button class="btn sm" id="bu" style="flex:1">↑</button><button class="btn sm" id="bd" style="flex:1">↓</button><button class="btn sm" id="br" style="flex:1">→</button></div><div class="row" style="justify-content:center"><button class="btn sm alt" id="nw">من الأول</button></div>`;
     const cv=$('#cv'),g=cv.getContext('2d');
     const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
     const M=MAP.map(r=>[...r]);let dots=0;for(const r of M)for(const c of r)if(c==='.'||c==='o')dots++;
@@ -110,7 +110,7 @@ add('pacman','التهم النقط','🟡','ألعاب سرعة','كُل كل �
     listen(document,'keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();set(...k)}});
     let sx,sy;listen(cv,'touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
     listen(cv,'touchend',e=>{const t2=e.changedTouches[0],dx=t2.clientX-sx,dy=t2.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;Math.abs(dx)>Math.abs(dy)?set(dx>0?1:-1,0):set(0,dy>0?1:-1)});
-    window.__pc=()=>({nl:()=>nextLevel(),s:()=>({p,score,lives,over,won,dots,lvl,fruit,ng:G.length}),set,M,G:()=>G,parts:()=>parts.length});
+    window.__pc=()=>({nl:()=>nextLevel(),s:()=>({p,score,lives,over,won,dots,lvl,fruit,ng:G.length}),set,M,G:()=>G,parts:()=>parts.length,want:()=>want.slice()});
     msg();draw();
   };
   start();

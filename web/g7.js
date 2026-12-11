@@ -8,7 +8,7 @@ add('trix','تركس','🃏','ألعاب كوتشينة','٥ عقود: قلب ا
     {id:'slaps',n:'اللمّات 🖐️',d:'كل لمّة تاخدها = −١٥ نقطة. خلّي غيرك ياخدها!',pts:(tr,w)=>-15},
     {id:'trix',n:'تركس 🃏',d:'انزل كروتك على الطاولة بالترتيب حوالين الولد (J) في كل نوع. أول واحد يخلص كروته ياخد ٢٠٠ نقطة، والتاني ١٥٠، والتالت ١٠٠، والأخير ٥٠.'}];
   const setup=()=>{store.set('xcfg',cfg);el.innerHTML=`<div class="panel"><div class="big">تركس 🃏</div><p class="muted" style="line-height:1.8">٤ لاعبين فردي، ٥ عقود ورا بعض: قلب الملك (−٧٥)، البنات (−٢٥ لكل Q)، الديناري (−١٠ لكل ♦)، اللمّات (−١٥ لكل لمّة)، وأخيرًا تركس (+٢٠٠ للأول). الأعلى نقاط في الآخر يكسب.</p></div>
-    <div class="panel row" style="justify-content:space-between"><b>عدد اللاعبين البشر</b><span>${stp('h',cfg.h)}</span></div><p class="muted" style="text-align:center">${cfg.h===1?'إنت لوحدك ضد ٣ بوتات.':'بيتلعب على موبايل واحد: كل واحد وقت دوره ياخد الموبايل. الباقي بوتات.'}</p><button class="btn" id="go">ابدأ ▶️</button>`;
+    <div class="panel row" style="justify-content:space-between"><b>عدد اللاعبين البشر</b><span>${stp('h',cfg.h)}</span></div><p class="muted" style="text-align:center">${cfg.h===1?'إنت لوحدك ضد ٣ بوتات.':'بيتلعب على موبايل واحد: كل واحد وقت دوره ياخد الموبايل. الباقي بوتات.'}</p><button class="btn" id="go">ابدأ ▶</button>`;
     wireStp(el,cfg,{h:[1,4]},setup);$('#go').onclick=play};
   const play=async()=>{const N=seatNames(cfg.h),isH=i=>i<cfg.h,tot=[0,0,0,0];
     const scoreBar=()=>`<div class="panel" style="padding:10px"><div class="seatrow">${N.map((x,i)=>`<div><div class="muted">${esc(x)}</div><b class="${tot[i]<0?'bad':'gold'}">${tot[i]}</b></div>`).join('')}</div></div>`;
@@ -62,7 +62,7 @@ add('trix','تركس','🃏','ألعاب كوتشينة','٥ عقود: قلب ا
 add('oneforty','واحد وأربعين','4️⃣','ألعاب كوتشينة','فرق · القلوب أتوت دايمًا · أول ٤١',el=>{
   const ok=alive();const cfg=Object.assign({h:1},store.get('fcfg',{}));
   const setup=()=>{store.set('fcfg',cfg);el.innerHTML=`<div class="panel"><div class="big">واحد وأربعين 4️⃣1️⃣</div><p class="muted" style="line-height:1.8">٤ لاعبين في فريقين (١+٣ ضد ٢+٤). القلوب ♥ أتوت طول الوقت. كل واحد يزايد على عدد اللمّات اللي هياخدها (١ لـ ١٣)، ومجموع مزايدة الفريق هو هدفه. لو الفريق حقق هدفه ياخد نقاط لمّاته، لو لأ بيخسر قيمة هدفه. أول فريق يوصل ٤١ يكسب.</p></div>
-    <div class="panel row" style="justify-content:space-between"><b>عدد اللاعبين البشر</b><span>${stp('h',cfg.h)}</span></div><p class="muted" style="text-align:center">${cfg.h===1?'إنت لوحدك مع ٣ بوتات (شريكك بوت).':'بيتلعب على موبايل واحد: كل واحد وقت دوره ياخد الموبايل. الباقي بوتات.'}</p><button class="btn" id="go">ابدأ ▶️</button>`;
+    <div class="panel row" style="justify-content:space-between"><b>عدد اللاعبين البشر</b><span>${stp('h',cfg.h)}</span></div><p class="muted" style="text-align:center">${cfg.h===1?'إنت لوحدك مع ٣ بوتات (شريكك بوت).':'بيتلعب على موبايل واحد: كل واحد وقت دوره ياخد الموبايل. الباقي بوتات.'}</p><button class="btn" id="go">ابدأ ▶</button>`;
     wireStp(el,cfg,{h:[1,4]},setup);$('#go').onclick=play};
   const play=async()=>{const N=seatNames(cfg.h),isH=i=>i<cfg.h;let score=[0,0],dealer=rand(4);
     const TN=i=>`${N[i]} و ${N[i+2]}`;

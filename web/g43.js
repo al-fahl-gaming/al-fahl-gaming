@@ -20,7 +20,7 @@ add('jumper','القفّاز','🦘','ألعاب سرعة','اطلع لفوق ع
 .jp-end{margin-top:8px}
 </style>
 <div class="panel row jp-hud"><span class="jp-k">ارتفاع<b class="gold" id="jp-s">0</b></span><span class="jp-k">حبوب<b class="gold" id="jp-p">0</b></span><span class="jp-k">أفضل<b class="gold" id="jp-b">${best0}</b></span></div>
-<div class="jp-wrap"><canvas id="jpcv" width="${W}" height="${H}"></canvas><button class="jp-btn" id="jp-l" aria-label="شمال">⬅</button><button class="jp-btn" id="jp-r" aria-label="يمين">➡</button></div>
+<div class="jp-wrap"><canvas id="jpcv" width="${W}" height="${H}"></canvas><button class="jp-btn" id="jp-l" aria-label="شمال">←</button><button class="jp-btn" id="jp-r" aria-label="يمين">→</button></div>
 <p id="jp-msg" class="muted jp-msg">اضغط على النص الشمال أو اليمين · الموز بيقفّزك أعلى</p>`;
     const cv=$('#jpcv'),g=cv.getContext('2d');
     let x=W/2,y=H-70,vy=-9,vx=0,dir=0,cam=0,score=0,maxH=0,pellets=0,over=false,frz=false,tick=0,sq=0,face=1;

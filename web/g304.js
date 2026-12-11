@@ -141,7 +141,7 @@ add('synonyms','المترادفات','📚','ألعاب كلمات','كل سؤ�
       <div id="syT" style="height:100%;width:100%;background:#ffd54a;border-radius:6px"></div></div>
   </div>
   <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 auto" id="syO"></div>
-  <div class="row" style="max-width:420px;margin:10px auto 0;display:none" id="syNW"><button class="btn alt" id="syN" style="width:100%;font-size:17px;padding:12px">السؤال اللي بعده ➡️</button></div>
+  <div class="row" style="max-width:420px;margin:10px auto 0;display:none" id="syNW"><button class="btn alt" id="syN" style="width:100%;font-size:17px;padding:12px">السؤال اللي بعده →</button></div>
   <div class="panel" style="text-align:center;font-size:14px;margin-top:8px;min-height:22px" id="syM"></div>`;
   const q1=id=>document.getElementById(id);
 
@@ -167,7 +167,7 @@ add('synonyms','المترادفات','📚','ألعاب كلمات','كل سؤ�
       }).join('');
       box.querySelectorAll('button').forEach(b=>{b.onclick=()=>pick(+b.dataset.k)});
       q1('syNW').style.display=phase==='done'?'block':'none';
-      q1('syN').textContent=(i>=NQ-1)?'شوف النتيجة ➡️':'السؤال اللي بعده ➡️';
+      q1('syN').textContent=(i>=NQ-1)?'شوف النتيجة →':'السؤال اللي بعده →';
     }
     q1('syM').textContent=phase==='done'?((picked>=0&&opts[picked]===ans)?'صح! 👏':'المرادف الصح: '+ans):'';
   };

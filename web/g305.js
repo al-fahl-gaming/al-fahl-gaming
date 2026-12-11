@@ -14,7 +14,7 @@ add('liar','مين الكاذب؟','🕵️','ألعاب ذكاء','3 صنادي
   <div class="panel" style="padding:10px 12px;font-size:15px;line-height:1.9" id="lrS"></div>
   <div class="muted" id="lrX" style="text-align:center;font-size:12px;padding:2px 0 6px"></div>
   <div class="row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:0 auto" id="lrO"></div>
-  <div class="row" style="max-width:420px;margin:10px auto 0;display:none" id="lrNW"><button class="btn alt" id="lrN" style="width:100%;font-size:17px;padding:12px">الجولة اللي بعدها ➡️</button></div>
+  <div class="row" style="max-width:420px;margin:10px auto 0;display:none" id="lrNW"><button class="btn alt" id="lrN" style="width:100%;font-size:17px;padding:12px">الجولة اللي بعدها →</button></div>
   <div class="panel" style="text-align:center;font-size:14px;margin-top:8px;min-height:22px" id="lrM"></div>`;
   const q=id=>document.getElementById(id);
 
@@ -82,7 +82,7 @@ add('liar','مين الكاذب؟','🕵️','ألعاب ذكاء','3 صنادي
       }).join('');
       q('lrO').querySelectorAll('button').forEach(b=>{b.onclick=()=>pick(+b.dataset.k)});
       q('lrNW').style.display=phase==='done'?'block':'none';
-      q('lrN').textContent=(round>=NR-1)?'شوف النتيجة ➡️':'الجولة اللي بعدها ➡️';
+      q('lrN').textContent=(round>=NR-1)?'شوف النتيجة →':'الجولة اللي بعدها →';
     }
     q('lrM').textContent=msg;
   };

@@ -12,8 +12,8 @@ add('rail','حوّل حارة القطر','🚂','ألعاب سرعة','غيّر
     <span>أحسن <b id="rlb" style="font-size:19px">${best}</b></span></div>
   <div class="row"><canvas id="rlc" width="${W}" height="${H}" style="width:100%;max-width:400px;display:block;margin:0 auto;background:#101828;border-radius:14px;touch-action:none;box-shadow:0 10px 24px #0006"></canvas></div>
   <div class="row" style="display:flex;gap:10px;max-width:400px;margin:8px auto 0">
-    <button class="btn" id="rlup" style="flex:1;font-size:20px;padding:12px">⬆ فوق</button>
-    <button class="btn alt" id="rldn" style="flex:1;font-size:20px;padding:12px">⬇ تحت</button></div>
+    <button class="btn" id="rlup" style="flex:1;font-size:20px;padding:12px">↑ فوق</button>
+    <button class="btn alt" id="rldn" style="flex:1;font-size:20px;padding:12px">↓ تحت</button></div>
   <div class="panel" style="text-align:center;font-size:13px;margin-top:8px" id="rlh">${msg}</div>`;
   const cv=$('#rlc',el),g=cv.getContext('2d');
 
