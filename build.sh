@@ -19,6 +19,7 @@ cp "$APP"/res/values/strings.xml "$OUT/res/values/strings.xml"
 "$BT/aapt2" compile --dir "$OUT/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$PLATFORM/android.jar" \
   --manifest "$APP/AndroidManifest.xml" \
+  -A "$APP/assets" \
   -R "$OUT/res.zip" --java "$OUT/gen" --auto-add-overlay
 
 javac -source 8 -target 8 -nowarn -d "$OUT/classes" \
