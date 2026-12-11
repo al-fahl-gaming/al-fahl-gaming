@@ -8,11 +8,10 @@ APP=app/src/main
 OUT=out
 rm -rf "$OUT" && mkdir -p "$OUT/res" "$OUT/classes" "$OUT/gen"
 
-# icon: one 1024 png -> every density
-for pair in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-  set -- $pair
-  mkdir -p "$OUT/res/mipmap-$1"
-  convert icon-1024.png -resize "$2x$2" "$OUT/res/mipmap-$1/ic_launcher.png"
+# icons are committed per density (mipmap-mdpi..xxxhdpi) so the build needs no image tools
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  mkdir -p "$OUT/res/mipmap-$d"
+  cp "$APP/res/mipmap-$d/ic_launcher.png" "$OUT/res/mipmap-$d/ic_launcher.png"
 done
 mkdir -p "$OUT/res/values"
 cp "$APP"/res/values/strings.xml "$OUT/res/values/strings.xml"
