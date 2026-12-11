@@ -12,6 +12,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Stamp app version from the web app
+        run: |
+          VER=$(grep -o "VERSION='[0-9.]*'" web/app.js | head -1 | cut -d"'" -f2)
+          CODE=$(echo "$VER" | tr -d '.')
+          sed -i "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/" app/src/main/AndroidManifest.xml
+          sed -i "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VER\"/" app/src/main/AndroidManifest.xml
+          grep -o 'android:version[A-Za-z]*="[^"]*"' app/src/main/AndroidManifest.xml
       - name: Bundle the web app into the APK assets
         run: |
           mkdir -p app/src/main/assets/www
