@@ -1,6 +1,6 @@
 /* Al-Fahl Gaming - core */
 const CREDITS='OG و MIT';
-const VERSION='8.296';
+const VERSION='8.297';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rand=n=>Math.floor(Math.random()*n);
@@ -41,7 +41,7 @@ const catSV=cat=>SV(CAT_SV[cat]||'gamepad');
 const catWord=cat=>String(cat||'').replace('ألعاب','').trim();
 const catLetter=cat=>{const w=catWord(cat);return w?w.charAt(0):'ل'};
 const catAvatar=(cat,sz=34)=>'<span style="display:inline-flex;width:'+sz+'px;height:'+sz+'px;align-items:center;justify-content:center;border-radius:'+Math.round(sz*0.28)+'px;background:linear-gradient(#ffd86b,#f0a72c);color:#241640;font-weight:900;font-size:'+Math.round(sz*0.55)+'px;line-height:1;flex:none">'+esc(catLetter(cat))+'</span>';
-const gameIc=g=>EMOJI_OK?esc(g.icon||''):catAvatar(g.name||g.cat,34);
+const gameIc=g=>(EMOJI_OK&&g.icon)?esc(g.icon):catAvatar(g.name||g.cat,34);
 /* لو الجهاز مش بيرسم إيموجي: نشيل أي إيموجي من النصوص اللي بتترسم جوه الألعاب والنوافذ
    عشان ماتطلعش مربعات فاضية مكان الرموز. الأجهزة العادية مابتدخلش هنا خالص. */
 const EMO_RE=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu;
