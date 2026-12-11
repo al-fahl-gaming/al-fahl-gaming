@@ -157,7 +157,7 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     if(over)label(won?'كسبت المعركة! 🎉':'خسرت — جرّب تاني','#ffd54a');
     else if(turn==='b')label('الخصم بيصوّب…','#ffb0b0');
     else if(drag)label('سبها عشان تضرب','#8fe6b0');
-    else label('اسحب لورا وسبها','#ffd54a');
+    else label('ظبّط الزاوية والقوة ودوس اضرب','#ffd54a');
   };
 
   const boomAt=(x,y)=>{
@@ -250,7 +250,7 @@ add('artillery','معركة المدفعية','💥','ألعاب أركيد','م
     if(turn==='b'){
       msg='الخصم بيصوّب…';upd();
       setTimeout(()=>{if(!over&&turn==='b')botFire()},650);
-    }else{msg='دورك — اسحب لورا وسبها';upd()}
+    }else{msg='دورك — ظبّط الزاوية والقوة ودوس اضرب';upd()}
     draw();
   };
 
