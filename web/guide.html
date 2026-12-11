@@ -1,0 +1,15 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كيف تلعب · الفحل جيمنج</title><link rel="stylesheet" href="style.css">
+<style>body{padding:14px;max-width:700px;margin:0 auto}.g{background:#ffffff12;border:1px solid #ffffff1a;border-radius:16px;padding:12px 14px;margin:10px 0}.g b{font-size:17px}.g p{margin:6px 0 0;line-height:1.8;color:#e2d8ff}.cat{color:#ffd54a;margin-top:22px}a.btn{text-decoration:none;text-align:center}.g .play{display:inline-block;margin-top:8px;text-decoration:none;font-size:14px;font-weight:800;color:#1a1030;background:#ffd54a;border-radius:10px;padding:6px 12px}.g .play:active{transform:scale(.97)}</style></head><body>
+<div class="hero"><div class="big">📖</div><h1 style="margin:4px">كيف تلعب · الفحل جيمنج</h1><p><span class="chip" style="background:#ff6d00">نسخة تجريبية · Beta</span></p></div>
+<input class="search" id="q" placeholder="🔍 دوّر على لعبة"><div class="muted" id="cnt" style="font-size:13px;margin:6px 2px"></div><div id="l"></div>
+<a class="btn" href="index.html">🎮 افتح الألعاب</a><div class="foot">تم الصنع بواسطة <b id="cr">OG و MIT</b></div>
+<script src="guide-data.js"></script><script>
+const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arN=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+const draw=q=>{const qq=q.trim().toLowerCase();
+ const list=GUIDE_META.filter(g=>!qq||g.name.toLowerCase().includes(qq)||String(GUIDES[g.id]||'').toLowerCase().includes(qq)||g.cat.toLowerCase().includes(qq));
+ const by={};list.forEach(g=>(by[g.cat]=by[g.cat]||[]).push(g));
+ document.getElementById('cnt').textContent=arN(list.length)+' لعبة'+(qq?(' فيها «'+q.trim()+'»'):' في المكتبة');
+ document.getElementById('l').innerHTML=list.length?Object.entries(by).map(([c,a])=>`<h2 class="cat">${esc2(c)} · ${arN(a.length)}</h2>`+a.map(g=>`<div class="g"><b>${g.icon} ${esc2(g.name)}</b><p>${esc2(GUIDES[g.id]||'')}</p><a class="play" href="index.html#g=${encodeURIComponent(g.id)}">▶️ العبها</a></div>`).join('')).join(''):'<div class="g"><b>مفيش لعبة بالاسم ده</b><p>جرّب كلمة تانية زي «كلمة» أو «كورة» أو «ذاكرة».</p></div>'};
+draw('');document.getElementById('q').oninput=e=>draw(e.target.value);
+</script></body></html>
