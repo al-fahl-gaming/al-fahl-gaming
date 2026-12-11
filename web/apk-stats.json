@@ -1,22 +1,29 @@
 {
   "app": "al-fahl-gaming",
+  "button_downloads": 0,
+  "github_release_downloads": 0,
   "total_downloads": 0,
-  "by_release": [
-    {
-      "release": "v8.298",
-      "asset": "al-fahl-gaming.apk",
-      "downloads": 0,
-      "published_at": "2026-12-11T17:21:21Z"
-    }
-  ],
-  "counted_source": "GitHub release assets: GitHub counts each completed download server-side.",
+  "counted_what": "button_downloads counts every tap on «حمّل ملف التطبيق (APK)» inside the app. github_release_downloads is what GitHub reports for the release files (it lags and ignores direct CDN hits, so treat it as a floor, not a total).",
+  "raw_count_url": "https://abacus.jasoncameron.dev/get/fahl-gaming/apk-downloads-1",
   "live_endpoint": "https://api.github.com/repos/al-fahl-gaming/al-fahl-gaming/releases",
   "counted_download_url": "https://github.com/al-fahl-gaming/al-fahl-gaming/releases/latest/download/al-fahl-gaming.apk",
   "mirror_uncounted": "https://al-fahl-gaming.surge.sh/al-fahl-gaming.apk",
   "mediafire": {
     "url": "https://www.mediafire.com/file/m4h4x5893dgdsvt/1-al-fahl-gaming.apk/file",
     "downloads": null,
-    "note": "MediaFire does not publish a download count on the public file page; only the owner account dashboard shows it."
+    "note": "MediaFire does not show a download count on the public file page; only the owner account dashboard does."
   },
-  "updated_at": "2026-12-11T17:22:11+00:00"
+  "by_release": [
+    {
+      "release": "v8.299",
+      "asset": "al-fahl-gaming.apk",
+      "downloads": 0
+    },
+    {
+      "release": "v8.298",
+      "asset": "al-fahl-gaming.apk",
+      "downloads": 0
+    }
+  ],
+  "updated_at": "2026-12-11T17:25:08+00:00"
 }
