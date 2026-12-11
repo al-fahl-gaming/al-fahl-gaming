@@ -246,7 +246,7 @@ add('grprank','الترتيب الصح','', 'ألعاب جماعية','كل وا
     const items=shuffle(rounds[ri].items.slice());
     let picked=[];
     const draw=()=>{
-      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">مرّر الموبايل لـ</div><div class="big gold">${esc(ps[pi])}</div><div class="muted">${esc(rounds[ri].q)}</div></div><div class="opts">${items.map((it,k)=>`<button class="opt" data-i="${k}" ${picked.includes(it)?'style="opacity:.35"':''}>${picked.indexOf(it)>=0?(picked.indexOf(it)+1)+'. ':''}}${esc(it)}</button>`).join('')}</div>`;
+      el.innerHTML=grpBoard(ps,sc)+`<div class="panel" style="text-align:center"><div class="muted">مرّر الموبايل لـ</div><div class="big gold">${esc(ps[pi])}</div><div class="muted">${esc(rounds[ri].q)}</div></div><div class="opts">${items.map((it,k)=>`<button class="opt" data-i="${k}" ${picked.includes(it)?'style="opacity:.35"':''}>${picked.indexOf(it)>=0?(picked.indexOf(it)+1)+'. ':''}${esc(it)}</button>`).join('')}</div>`;
       $$('.opt',el).forEach(b=>b.onclick=()=>{
         const it=items[+b.dataset.i];
         if(picked.includes(it))return;
