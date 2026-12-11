@@ -15,6 +15,11 @@
   },
   "by_release": [
     {
+      "release": "v8.300",
+      "asset": "al-fahl-gaming.apk",
+      "downloads": 0
+    },
+    {
       "release": "v8.299",
       "asset": "al-fahl-gaming.apk",
       "downloads": 0
@@ -25,5 +30,5 @@
       "downloads": 0
     }
   ],
-  "updated_at": "2026-12-11T17:25:08+00:00"
+  "updated_at": "2026-12-11T17:29:39+00:00"
 }
